@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<h2>Orders</h2>
+
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+<table>
+    <tr><th>Order ID</th><th>Customer ID</th><th>Status</th><th>Items</th></tr>
+    {% for order in orders %}
+    <tr>
+        <td>{{ order.id }}</td>
+        <td>{{ order.customer_id }}</td>
+        <td>{{ order.status }}</td>
+        <td>
+            {% for item in order.items %}
+                Book #{{ item.book_id }} x{{ item.quantity }}<br>
+            {% endfor %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No orders found.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}
