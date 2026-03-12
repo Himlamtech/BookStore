@@ -1,0 +1,111 @@
+services:
+  customer-service:
+    build: ./customer-service
+    ports:
+      - "8001:8000"
+    environment:
+      - SECRET_KEY=customer-secret-key
+      - CART_SERVICE_URL=http://cart-service:8000
+
+  book-service:
+    build: ./book-service
+    ports:
+      - "8002:8000"
+    environment:
+      - SECRET_KEY=book-secret-key
+
+  cart-service:
+    build: ./cart-service
+    ports:
+      - "8003:8000"
+    environment:
+      - SECRET_KEY=cart-secret-key
+      - BOOK_SERVICE_URL=http://book-service:8000
+
+  order-service:
+    build: ./order-service
+    ports:
+      - "8004:8000"
+    environment:
+      - SECRET_KEY=order-secret-key
+      - PAY_SERVICE_URL=http://pay-service:8000
+      - SHIP_SERVICE_URL=http://ship-service:8000
+
+  pay-service:
+    build: ./pay-service
+    ports:
+      - "8005:8000"
+    environment:
+      - SECRET_KEY=pay-secret-key
+
+  ship-service:
+    build: ./ship-service
+    ports:
+      - "8006:8000"
+    environment:
+      - SECRET_KEY=ship-secret-key
+
+  comment-rate-service:
+    build: ./comment-rate-service
+    ports:
+      - "8007:8000"
+    environment:
+      - SECRET_KEY=comment-rate-secret-key
+
+  recommender-ai-service:
+    build: ./recommender-ai-service
+    ports:
+      - "8008:8000"
+    environment:
+      - SECRET_KEY=recommender-secret-key
+      - ORDER_SERVICE_URL=http://order-service:8000
+      - COMMENT_RATE_SERVICE_URL=http://comment-rate-service:8000
+      - BOOK_SERVICE_URL=http://book-service:8000
+
+  staff-service:
+    build: ./staff-service
+    ports:
+      - "8009:8000"
+    environment:
+      - SECRET_KEY=staff-secret-key
+
+  manager-service:
+    build: ./manager-service
+    ports:
+      - "8010:8000"
+    environment:
+      - SECRET_KEY=manager-secret-key
+
+  catalog-service:
+    build: ./catalog-service
+    ports:
+      - "8011:8000"
+    environment:
+      - SECRET_KEY=catalog-secret-key
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8080:8000"
+    environment:
+      - SECRET_KEY=gateway-secret-key
+      - BOOK_SERVICE_URL=http://book-service:8000
+      - CUSTOMER_SERVICE_URL=http://customer-service:8000
+      - CART_SERVICE_URL=http://cart-service:8000
+      - ORDER_SERVICE_URL=http://order-service:8000
+      - STAFF_SERVICE_URL=http://staff-service:8000
+      - CATALOG_SERVICE_URL=http://catalog-service:8000
+      - COMMENT_RATE_SERVICE_URL=http://comment-rate-service:8000
+      - RECOMMENDER_SERVICE_URL=http://recommender-ai-service:8000
+    depends_on:
+      - customer-service
+      - book-service
+      - cart-service
+      - order-service
+      - pay-service
+      - ship-service
+      - comment-rate-service
+      - recommender-ai-service
+      - staff-service
+      - manager-service
+      - catalog-service
