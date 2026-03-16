@@ -1,9 +1,23 @@
 {% extends "base.html" %}
 {% block title %}Cart{% endblock %}
 {% block content %}
-<h2>Cart for Customer #{{ customer_id }}</h2>
+<section class="hero">
+    <h2>Cart of Customer #{{ customer_id }}</h2>
+    <p>Snapshot dữ liệu giỏ hàng hiện tại lấy từ cart-service.</p>
+</section>
 
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+<section class="stats" style="margin-bottom: 14px;">
+    <article class="stat">
+        <p class="label">Cart Items</p>
+        <p class="value">{{ item_count }}</p>
+    </article>
+    <article class="stat">
+        <p class="label">Total Quantity</p>
+        <p class="value">{{ total_quantity }}</p>
+    </article>
+</section>
 
 <table>
     <tr><th>Item ID</th><th>Book ID</th><th>Quantity</th></tr>
@@ -17,5 +31,5 @@
     <tr><td colspan="3">Cart is empty.</td></tr>
     {% endfor %}
 </table>
-<a href="/customers/">Back to Customers</a>
+<p style="margin-top: 12px;"><a class="muted-link" href="/customers/">Back to Customers</a></p>
 {% endblock %}

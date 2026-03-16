@@ -32,7 +32,29 @@ cd bookstore-microservice
 docker-compose up --build
 ```
 
-All services start with pre-applied migrations and a default SQLite database per service (swap to MySQL in production via `DATABASE_URL` env var).
+All services start with pre-applied migrations and are configured to use MySQL per service in `docker-compose.yml`.
+
+### Seed demo data (recommended)
+
+After all containers are healthy, run:
+
+```bash
+python3 scripts/seed_data.py
+```
+
+This seeds categories, books, customers, carts, orders, reviews, staff, and managers so the gateway UI has rich demo data.
+
+You can override target API URLs when your ports/domains differ:
+
+```bash
+BOOK_API_URL=http://localhost:8002 \
+CUSTOMER_API_URL=http://localhost:8001 \
+CART_API_URL=http://localhost:8003 \
+ORDER_API_URL=http://localhost:8004 \
+REVIEW_API_URL=http://localhost:8007 \
+CATALOG_API_URL=http://localhost:8011 \
+python3 scripts/seed_data.py
+```
 
 ---
 
@@ -84,6 +106,33 @@ BOOK_SERVICE_URL=http://book-service:8000
 ORDER_SERVICE_URL=http://order-service:8000
 PAY_SERVICE_URL=http://pay-service:8000
 SHIP_SERVICE_URL=http://ship-service:8000
+```
+
+---
+
+## Database Login / Password
+
+This repository now runs MySQL per service (one DB container per microservice).
+
+| Service | MySQL Host (inside Docker) | Host Port | Database | User | Password | Root Password |
+|---|---|---:|---|---|---|---|
+| customer-service | `customer-db` | 33061 | `customer_db` | `customer_user` | `customer_pass` | `customer_root_pass` |
+| book-service | `book-db` | 33062 | `book_db` | `book_user` | `book_pass` | `book_root_pass` |
+| cart-service | `cart-db` | 33063 | `cart_db` | `cart_user` | `cart_pass` | `cart_root_pass` |
+| order-service | `order-db` | 33064 | `order_db` | `order_user` | `order_pass` | `order_root_pass` |
+| pay-service | `pay-db` | 33065 | `pay_db` | `pay_user` | `pay_pass` | `pay_root_pass` |
+| ship-service | `ship-db` | 33066 | `ship_db` | `ship_user` | `ship_pass` | `ship_root_pass` |
+| comment-rate-service | `comment-rate-db` | 33067 | `comment_rate_db` | `comment_rate_user` | `comment_rate_pass` | `comment_rate_root_pass` |
+| recommender-ai-service | `recommender-db` | 33068 | `recommender_db` | `recommender_user` | `recommender_pass` | `recommender_root_pass` |
+| staff-service | `staff-db` | 33069 | `staff_db` | `staff_user` | `staff_pass` | `staff_root_pass` |
+| manager-service | `manager-db` | 33070 | `manager_db` | `manager_user` | `manager_pass` | `manager_root_pass` |
+| catalog-service | `catalog-db` | 33071 | `catalog_db` | `catalog_user` | `catalog_pass` | `catalog_root_pass` |
+| api-gateway | `gateway-db` | 33072 | `gateway_db` | `gateway_user` | `gateway_pass` | `gateway_root_pass` |
+
+Example login from host machine:
+
+```bash
+mysql -h 127.0.0.1 -P 33062 -u book_user -pbook_pass book_db
 ```
 
 ---

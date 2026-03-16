@@ -1,11 +1,52 @@
 {% extends "base.html" %}
 {% block title %}Home{% endblock %}
 {% block content %}
-<h1>BookStore Microservice System</h1>
-<p>Welcome to the BookStore management portal.</p>
-<ul>
-    <li><a href="/books/">Manage Books</a> (Staff)</li>
-    <li><a href="/customers/">Manage Customers</a></li>
-    <li><a href="/orders/">View Orders</a></li>
-</ul>
+<section class="hero">
+    <h2>BookStore Operations Dashboard</h2>
+    <p>Realtime control panel cho hệ thống microservice. Bạn có thể quản trị sách, khách hàng,
+        theo dõi đơn hàng và kiểm tra trạng thái tích hợp liên dịch vụ tại một nơi.</p>
+</section>
+
+{% if notices %}
+    {% for notice in notices %}
+        <p class="error">{{ notice }}</p>
+    {% endfor %}
+{% endif %}
+
+<section class="stats">
+    <article class="stat">
+        <p class="label">Books</p>
+        <p class="value">{{ book_count }}</p>
+    </article>
+    <article class="stat">
+        <p class="label">Customers</p>
+        <p class="value">{{ customer_count }}</p>
+    </article>
+    <article class="stat">
+        <p class="label">Orders</p>
+        <p class="value">{{ order_count }}</p>
+    </article>
+    <article class="stat">
+        <p class="label">Confirmed</p>
+        <p class="value">{{ confirmed_orders }}</p>
+    </article>
+</section>
+
+<section class="split" style="margin-top: 14px;">
+    <article class="card">
+        <h3>Quick Actions</h3>
+        <p><a class="muted-link" href="/books/">Open Book Management</a></p>
+        <p><a class="muted-link" href="/customers/">Open Customer Management</a></p>
+        <p><a class="muted-link" href="/orders/">Open Order Tracking</a></p>
+    </article>
+    <article class="card">
+        <h3>System Notes</h3>
+        <ul class="list">
+            <li>Gateway luôn render được UI ngay cả khi một service upstream lỗi.</li>
+            <li>Seed data script có thể tạo nhanh dữ liệu demo lớn cho tất cả service.</li>
+            <li>Địa chỉ truy cập mặc định: <strong>http://localhost:8080</strong>.</li>
+            <li>Pending orders hiện tại: <strong>{{ pending_orders }}</strong>.</li>
+        </ul>
+    </article>
+</section>
 {% endblock %}

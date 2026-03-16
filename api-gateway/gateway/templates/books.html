@@ -1,13 +1,35 @@
 {% extends "base.html" %}
 {% block title %}Books{% endblock %}
 {% block content %}
-<h2>Book Management</h2>
+<section class="hero">
+    <h2>Book Management</h2>
+    <p>Thêm sách mới và theo dõi tồn kho trực tiếp từ book-service.</p>
+</section>
 
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
 
+<section class="stats" style="margin-bottom: 14px;">
+    <article class="stat">
+        <p class="label">Total Books</p>
+        <p class="value">{{ book_count }}</p>
+    </article>
+    <article class="stat">
+        <p class="label">In Stock</p>
+        <p class="value">{{ in_stock_count }}</p>
+    </article>
+    <article class="stat">
+        <p class="label">Out of Stock</p>
+        <p class="value">{{ out_of_stock_count }}</p>
+    </article>
+    <article class="stat">
+        <p class="label">Service</p>
+        <p class="value" style="font-size: 16px; padding-top: 8px;">book-service</p>
+    </article>
+</section>
+
 <form method="post">
     {% csrf_token %}
-    <input name="title" placeholder="Title" required>
+    <input name="title" placeholder="Book title" required>
     <input name="author" placeholder="Author" required>
     <input name="price" placeholder="Price" type="number" step="0.01" required>
     <input name="stock" placeholder="Stock" type="number" required>
@@ -22,7 +44,13 @@
         <td>{{ book.title }}</td>
         <td>{{ book.author }}</td>
         <td>${{ book.price }}</td>
-        <td>{{ book.stock }}</td>
+        <td>
+            {% if book.stock|add:0 > 0 %}
+                <span class="badge ok">{{ book.stock }}</span>
+            {% else %}
+                <span class="badge warn">0</span>
+            {% endif %}
+        </td>
     </tr>
     {% empty %}
     <tr><td colspan="5">No books found.</td></tr>

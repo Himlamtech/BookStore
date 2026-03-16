@@ -1,9 +1,23 @@
 {% extends "base.html" %}
 {% block title %}Orders{% endblock %}
 {% block content %}
-<h2>Orders</h2>
+<section class="hero">
+    <h2>Orders</h2>
+    <p>Giám sát trạng thái đơn hàng và danh sách item từ order-service.</p>
+</section>
 
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+<section class="stats" style="margin-bottom: 14px;">
+    <article class="stat">
+        <p class="label">Total Orders</p>
+        <p class="value">{{ order_count }}</p>
+    </article>
+    <article class="stat">
+        <p class="label">Confirmed</p>
+        <p class="value">{{ confirmed_count }}</p>
+    </article>
+</section>
 
 <table>
     <tr><th>Order ID</th><th>Customer ID</th><th>Status</th><th>Items</th></tr>
@@ -11,10 +25,20 @@
     <tr>
         <td>{{ order.id }}</td>
         <td>{{ order.customer_id }}</td>
-        <td>{{ order.status }}</td>
+        <td>
+            {% if order.status == "CONFIRMED" %}
+                <span class="badge ok">{{ order.status }}</span>
+            {% elif order.status == "PENDING" %}
+                <span class="badge warn">{{ order.status }}</span>
+            {% else %}
+                <span class="badge neutral">{{ order.status }}</span>
+            {% endif %}
+        </td>
         <td>
             {% for item in order.items %}
                 Book #{{ item.book_id }} x{{ item.quantity }}<br>
+            {% empty %}
+                No items
             {% endfor %}
         </td>
     </tr>

@@ -1,4 +1,208 @@
 services:
+  customer-db:
+    image: mysql:8.0
+    environment:
+      - MYSQL_DATABASE=customer_db
+      - MYSQL_USER=customer_user
+      - MYSQL_PASSWORD=customer_pass
+      - MYSQL_ROOT_PASSWORD=customer_root_pass
+    ports:
+      - "33061:3306"
+    volumes:
+      - customer_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pcustomer_root_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  book-db:
+    image: mysql:8.0
+    environment:
+      - MYSQL_DATABASE=book_db
+      - MYSQL_USER=book_user
+      - MYSQL_PASSWORD=book_pass
+      - MYSQL_ROOT_PASSWORD=book_root_pass
+    ports:
+      - "33062:3306"
+    volumes:
+      - book_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pbook_root_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  cart-db:
+    image: mysql:8.0
+    environment:
+      - MYSQL_DATABASE=cart_db
+      - MYSQL_USER=cart_user
+      - MYSQL_PASSWORD=cart_pass
+      - MYSQL_ROOT_PASSWORD=cart_root_pass
+    ports:
+      - "33063:3306"
+    volumes:
+      - cart_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pcart_root_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  order-db:
+    image: mysql:8.0
+    environment:
+      - MYSQL_DATABASE=order_db
+      - MYSQL_USER=order_user
+      - MYSQL_PASSWORD=order_pass
+      - MYSQL_ROOT_PASSWORD=order_root_pass
+    ports:
+      - "33064:3306"
+    volumes:
+      - order_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-porder_root_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  pay-db:
+    image: mysql:8.0
+    environment:
+      - MYSQL_DATABASE=pay_db
+      - MYSQL_USER=pay_user
+      - MYSQL_PASSWORD=pay_pass
+      - MYSQL_ROOT_PASSWORD=pay_root_pass
+    ports:
+      - "33065:3306"
+    volumes:
+      - pay_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ppay_root_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  ship-db:
+    image: mysql:8.0
+    environment:
+      - MYSQL_DATABASE=ship_db
+      - MYSQL_USER=ship_user
+      - MYSQL_PASSWORD=ship_pass
+      - MYSQL_ROOT_PASSWORD=ship_root_pass
+    ports:
+      - "33066:3306"
+    volumes:
+      - ship_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pship_root_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  comment-rate-db:
+    image: mysql:8.0
+    environment:
+      - MYSQL_DATABASE=comment_rate_db
+      - MYSQL_USER=comment_rate_user
+      - MYSQL_PASSWORD=comment_rate_pass
+      - MYSQL_ROOT_PASSWORD=comment_rate_root_pass
+    ports:
+      - "33067:3306"
+    volumes:
+      - comment_rate_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pcomment_rate_root_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  recommender-db:
+    image: mysql:8.0
+    environment:
+      - MYSQL_DATABASE=recommender_db
+      - MYSQL_USER=recommender_user
+      - MYSQL_PASSWORD=recommender_pass
+      - MYSQL_ROOT_PASSWORD=recommender_root_pass
+    ports:
+      - "33068:3306"
+    volumes:
+      - recommender_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-precommender_root_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  staff-db:
+    image: mysql:8.0
+    environment:
+      - MYSQL_DATABASE=staff_db
+      - MYSQL_USER=staff_user
+      - MYSQL_PASSWORD=staff_pass
+      - MYSQL_ROOT_PASSWORD=staff_root_pass
+    ports:
+      - "33069:3306"
+    volumes:
+      - staff_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pstaff_root_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  manager-db:
+    image: mysql:8.0
+    environment:
+      - MYSQL_DATABASE=manager_db
+      - MYSQL_USER=manager_user
+      - MYSQL_PASSWORD=manager_pass
+      - MYSQL_ROOT_PASSWORD=manager_root_pass
+    ports:
+      - "33070:3306"
+    volumes:
+      - manager_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pmanager_root_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  catalog-db:
+    image: mysql:8.0
+    environment:
+      - MYSQL_DATABASE=catalog_db
+      - MYSQL_USER=catalog_user
+      - MYSQL_PASSWORD=catalog_pass
+      - MYSQL_ROOT_PASSWORD=catalog_root_pass
+    ports:
+      - "33071:3306"
+    volumes:
+      - catalog_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pcatalog_root_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  gateway-db:
+    image: mysql:8.0
+    environment:
+      - MYSQL_DATABASE=gateway_db
+      - MYSQL_USER=gateway_user
+      - MYSQL_PASSWORD=gateway_pass
+      - MYSQL_ROOT_PASSWORD=gateway_root_pass
+    ports:
+      - "33072:3306"
+    volumes:
+      - gateway_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pgateway_root_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
   customer-service:
     build: ./customer-service
     ports:
@@ -6,6 +210,10 @@ services:
     environment:
       - SECRET_KEY=customer-secret-key
       - CART_SERVICE_URL=http://cart-service:8000
+      - DATABASE_URL=mysql://customer_user:customer_pass@customer-db:3306/customer_db
+    depends_on:
+      customer-db:
+        condition: service_healthy
 
   book-service:
     build: ./book-service
@@ -13,6 +221,10 @@ services:
       - "8002:8000"
     environment:
       - SECRET_KEY=book-secret-key
+      - DATABASE_URL=mysql://book_user:book_pass@book-db:3306/book_db
+    depends_on:
+      book-db:
+        condition: service_healthy
 
   cart-service:
     build: ./cart-service
@@ -21,6 +233,10 @@ services:
     environment:
       - SECRET_KEY=cart-secret-key
       - BOOK_SERVICE_URL=http://book-service:8000
+      - DATABASE_URL=mysql://cart_user:cart_pass@cart-db:3306/cart_db
+    depends_on:
+      cart-db:
+        condition: service_healthy
 
   order-service:
     build: ./order-service
@@ -30,6 +246,10 @@ services:
       - SECRET_KEY=order-secret-key
       - PAY_SERVICE_URL=http://pay-service:8000
       - SHIP_SERVICE_URL=http://ship-service:8000
+      - DATABASE_URL=mysql://order_user:order_pass@order-db:3306/order_db
+    depends_on:
+      order-db:
+        condition: service_healthy
 
   pay-service:
     build: ./pay-service
@@ -37,6 +257,10 @@ services:
       - "8005:8000"
     environment:
       - SECRET_KEY=pay-secret-key
+      - DATABASE_URL=mysql://pay_user:pay_pass@pay-db:3306/pay_db
+    depends_on:
+      pay-db:
+        condition: service_healthy
 
   ship-service:
     build: ./ship-service
@@ -44,6 +268,10 @@ services:
       - "8006:8000"
     environment:
       - SECRET_KEY=ship-secret-key
+      - DATABASE_URL=mysql://ship_user:ship_pass@ship-db:3306/ship_db
+    depends_on:
+      ship-db:
+        condition: service_healthy
 
   comment-rate-service:
     build: ./comment-rate-service
@@ -51,6 +279,10 @@ services:
       - "8007:8000"
     environment:
       - SECRET_KEY=comment-rate-secret-key
+      - DATABASE_URL=mysql://comment_rate_user:comment_rate_pass@comment-rate-db:3306/comment_rate_db
+    depends_on:
+      comment-rate-db:
+        condition: service_healthy
 
   recommender-ai-service:
     build: ./recommender-ai-service
@@ -61,6 +293,10 @@ services:
       - ORDER_SERVICE_URL=http://order-service:8000
       - COMMENT_RATE_SERVICE_URL=http://comment-rate-service:8000
       - BOOK_SERVICE_URL=http://book-service:8000
+      - DATABASE_URL=mysql://recommender_user:recommender_pass@recommender-db:3306/recommender_db
+    depends_on:
+      recommender-db:
+        condition: service_healthy
 
   staff-service:
     build: ./staff-service
@@ -68,6 +304,10 @@ services:
       - "8009:8000"
     environment:
       - SECRET_KEY=staff-secret-key
+      - DATABASE_URL=mysql://staff_user:staff_pass@staff-db:3306/staff_db
+    depends_on:
+      staff-db:
+        condition: service_healthy
 
   manager-service:
     build: ./manager-service
@@ -75,6 +315,10 @@ services:
       - "8010:8000"
     environment:
       - SECRET_KEY=manager-secret-key
+      - DATABASE_URL=mysql://manager_user:manager_pass@manager-db:3306/manager_db
+    depends_on:
+      manager-db:
+        condition: service_healthy
 
   catalog-service:
     build: ./catalog-service
@@ -82,6 +326,10 @@ services:
       - "8011:8000"
     environment:
       - SECRET_KEY=catalog-secret-key
+      - DATABASE_URL=mysql://catalog_user:catalog_pass@catalog-db:3306/catalog_db
+    depends_on:
+      catalog-db:
+        condition: service_healthy
 
   api-gateway:
     build: ./api-gateway
@@ -97,15 +345,43 @@ services:
       - CATALOG_SERVICE_URL=http://catalog-service:8000
       - COMMENT_RATE_SERVICE_URL=http://comment-rate-service:8000
       - RECOMMENDER_SERVICE_URL=http://recommender-ai-service:8000
+      - DATABASE_URL=mysql://gateway_user:gateway_pass@gateway-db:3306/gateway_db
     depends_on:
-      - customer-service
-      - book-service
-      - cart-service
-      - order-service
-      - pay-service
-      - ship-service
-      - comment-rate-service
-      - recommender-ai-service
-      - staff-service
-      - manager-service
-      - catalog-service
+      customer-service:
+        condition: service_started
+      book-service:
+        condition: service_started
+      cart-service:
+        condition: service_started
+      order-service:
+        condition: service_started
+      pay-service:
+        condition: service_started
+      ship-service:
+        condition: service_started
+      comment-rate-service:
+        condition: service_started
+      recommender-ai-service:
+        condition: service_started
+      staff-service:
+        condition: service_started
+      manager-service:
+        condition: service_started
+      catalog-service:
+        condition: service_started
+      gateway-db:
+        condition: service_healthy
+
+volumes:
+  customer_db_data:
+  book_db_data:
+  cart_db_data:
+  order_db_data:
+  pay_db_data:
+  ship_db_data:
+  comment_rate_db_data:
+  recommender_db_data:
+  staff_db_data:
+  manager_db_data:
+  catalog_db_data:
+  gateway_db_data:
