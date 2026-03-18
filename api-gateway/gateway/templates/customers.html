@@ -3,36 +3,57 @@
 {% block content %}
 <section class="hero">
     <h2>Customer Management</h2>
-    <p>Đăng ký khách hàng mới, sau đó truy cập giỏ hàng tương ứng chỉ với một click.</p>
+    <p>Đăng ký, cập nhật, xóa khách hàng và đi tới cart tương ứng.</p>
 </section>
 
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
 
 <section class="stats" style="margin-bottom: 14px;">
-    <article class="stat">
-        <p class="label">Total Customers</p>
-        <p class="value">{{ customer_count }}</p>
+    <article class="stat"><p class="label">Total Customers</p><p class="value">{{ customer_count }}</p></article>
+</section>
+
+<section class="split" style="margin-bottom: 14px;">
+    <article class="card">
+        <h3>Create Customer</h3>
+        <form method="post" style="grid-template-columns: 1fr 1fr auto;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create">
+            <input name="name" placeholder="Full name" required>
+            <input name="email" placeholder="Email" type="email" required>
+            <button type="submit">Create</button>
+        </form>
+    </article>
+    <article class="card">
+        <h3>Update or Delete</h3>
+        <form method="post" style="grid-template-columns: repeat(3, minmax(0, 1fr)) auto;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update">
+            <input name="customer_id" placeholder="Customer ID" type="number" required>
+            <input name="name" placeholder="New name" required>
+            <input name="email" placeholder="New email" type="email" required>
+            <button type="submit">Update</button>
+        </form>
+        <form method="post" style="grid-template-columns: 1fr auto;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete">
+            <input name="customer_id" placeholder="Customer ID to delete" type="number" required>
+            <button type="submit">Delete</button>
+        </form>
     </article>
 </section>
 
-<form method="post" style="grid-template-columns: 1fr 1fr auto;">
-    {% csrf_token %}
-    <input name="name" placeholder="Full name" required>
-    <input name="email" placeholder="Email" type="email" required>
-    <button type="submit">Register Customer</button>
-</form>
-
 <table>
-    <tr><th>ID</th><th>Name</th><th>Email</th><th>Cart</th></tr>
+    <tr><th>ID</th><th>Name</th><th>Email</th><th>Cart</th><th>Recommendations</th></tr>
     {% for c in customers %}
     <tr>
         <td>{{ c.id }}</td>
         <td>{{ c.name }}</td>
         <td>{{ c.email }}</td>
         <td><a class="muted-link" href="/cart/{{ c.id }}/">Open Cart</a></td>
+        <td><a class="muted-link" href="/recommendations/?customer_id={{ c.id }}">Recommend</a></td>
     </tr>
     {% empty %}
-    <tr><td colspan="4">No customers found.</td></tr>
+    <tr><td colspan="5">No customers found.</td></tr>
     {% endfor %}
 </table>
 {% endblock %}

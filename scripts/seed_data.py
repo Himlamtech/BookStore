@@ -28,13 +28,13 @@ SERVICES = {
 
 TARGETS = {
     "categories": 10,
-    "books": 45,
-    "customers": 25,
+    "books": 50,
+    "customers": 30,
     "staff": 8,
     "managers": 4,
-    "orders": 30,
-    "reviews": 120,
-    "cart_items": 40,
+    "orders": 36,
+    "reviews": 150,
+    "cart_items": 60,
 }
 
 
@@ -245,6 +245,65 @@ def seed_orders(customers: list[dict[str, Any]], books: list[dict[str, Any]]) ->
     return orders
 
 
+def enrich_order_workflow(orders: list[dict[str, Any]]) -> None:
+    """Make order, payment, and shipment status data more realistic and visible."""
+    if not orders:
+        print("[seed] workflow skipped (missing orders)")
+        return
+
+    touched = 0
+    for index, order in enumerate(orders[:18]):
+        order_id = int(order["id"])
+
+        if index % 6 == 0:
+            try:
+                request_json(
+                    f"{SERVICES['order']}/orders/{order_id}/status/",
+                    method="PUT",
+                    payload={"status": "CANCELLED"},
+                )
+            except urllib.error.HTTPError:
+                pass
+
+        try:
+            payments = safe_get_list(f"{SERVICES['pay']}/payments/{order_id}/")
+            for payment in payments:
+                payment_id = int(payment["id"])
+                if index % 6 == 0:
+                    request_json(
+                        f"{SERVICES['pay']}/payments/{payment_id}/cancel/",
+                        method="POST",
+                    )
+                else:
+                    request_json(
+                        f"{SERVICES['pay']}/payments/{payment_id}/confirm/",
+                        method="POST",
+                    )
+        except urllib.error.HTTPError:
+            pass
+
+        try:
+            shipments = safe_get_list(f"{SERVICES['ship']}/shipments/{order_id}/")
+            for shipment in shipments:
+                shipment_id = int(shipment["id"])
+                if index % 6 == 0:
+                    request_json(
+                        f"{SERVICES['ship']}/shipments/{shipment_id}/cancel/",
+                        method="POST",
+                    )
+                else:
+                    request_json(
+                        f"{SERVICES['ship']}/shipments/{shipment_id}/confirm/",
+                        method="POST",
+                    )
+        except urllib.error.HTTPError:
+            pass
+
+        touched += 1
+
+    print(f"[seed] workflow_orders~={touched}")
+
+
 def seed_reviews(customers: list[dict[str, Any]], books: list[dict[str, Any]]) -> None:
     """Seed review/rating data."""
     if not customers or not books:
@@ -297,7 +356,7 @@ def seed_cart_items(customers: list[dict[str, Any]], books: list[dict[str, Any]]
         return
 
     created = 0
-    for customer in customers[: min(12, len(customers))]:
+    for customer in customers[: min(18, len(customers))]:
         try:
             cart = request_json(f"{SERVICES['cart']}/carts/{customer['id']}/")
         except urllib.error.HTTPError:
@@ -352,7 +411,8 @@ def main() -> None:
     customers = seed_customers()
     seed_people("staff", "staff", TARGETS["staff"])
     seed_people("managers", "manager", TARGETS["managers"])
-    seed_orders(customers, books)
+    orders = seed_orders(customers, books)
+    enrich_order_workflow(orders)
     seed_reviews(customers, books)
     seed_cart_items(customers, books)
 

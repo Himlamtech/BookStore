@@ -7,10 +7,52 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from app.models import Order, OrderItem
-from app.serializers import OrderItemSerializer, OrderSerializer
+from app.serializers import OrderSerializer
 
+BOOK_SERVICE_URL = os.environ.get("BOOK_SERVICE_URL", "http://book-service:8000")
 PAY_SERVICE_URL = os.environ.get("PAY_SERVICE_URL", "http://pay-service:8000")
 SHIP_SERVICE_URL = os.environ.get("SHIP_SERVICE_URL", "http://ship-service:8000")
+
+
+def _book_payload(book: dict, stock: int) -> dict:
+    """Build an update payload for a book-service write."""
+    return {
+        "title": book.get("title", ""),
+        "author": book.get("author", ""),
+        "price": str(book.get("price", "0")),
+        "stock": stock,
+        "catalog_id": book.get("catalog_id"),
+    }
+
+
+def _restore_original_stock(book_snapshots: dict[int, dict]) -> None:
+    """Restore books to their original stock snapshot after a failed reservation."""
+    for book_id, book in book_snapshots.items():
+        try:
+            requests.put(
+                f"{BOOK_SERVICE_URL}/books/{book_id}/",
+                json=_book_payload(book, int(book.get("stock", 0))),
+                timeout=5,
+            ).raise_for_status()
+        except requests.RequestException:
+            continue
+
+
+def _increase_stock(book_snapshots: dict[int, dict], quantities: dict[int, int]) -> None:
+    """Increase stock for cancelled orders using the current book snapshot."""
+    for book_id, quantity in quantities.items():
+        book = book_snapshots.get(book_id)
+        if book is None:
+            continue
+        restored_stock = int(book.get("stock", 0)) + quantity
+        try:
+            requests.put(
+                f"{BOOK_SERVICE_URL}/books/{book_id}/",
+                json=_book_payload(book, restored_stock),
+                timeout=5,
+            ).raise_for_status()
+        except requests.RequestException:
+            continue
 
 
 class OrderListCreate(APIView):
@@ -33,10 +75,47 @@ class OrderListCreate(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        aggregated_quantities: dict[int, int] = {}
+        unit_prices: dict[int, Decimal] = {}
+        book_snapshots: dict[int, dict] = {}
+        total_amount = Decimal("0")
+
+        for item in items_data:
+            book_id = int(item.get("book_id", 0))
+            quantity = int(item.get("quantity", 0))
+            unit_price = Decimal(str(item.get("unit_price", "0")))
+            if book_id <= 0 or quantity <= 0:
+                return Response(
+                    {"error": "Each item must include a valid book_id and positive quantity"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            try:
+                book_resp = requests.get(f"{BOOK_SERVICE_URL}/books/{book_id}/", timeout=5)
+                book_resp.raise_for_status()
+                book = book_resp.json()
+            except requests.RequestException:
+                return Response(
+                    {"error": f"Book #{book_id} not found or unavailable"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            aggregated_quantities[book_id] = aggregated_quantities.get(book_id, 0) + quantity
+            unit_prices[book_id] = unit_price
+            book_snapshots[book_id] = book
+            total_amount += unit_price * quantity
+
+        for book_id, quantity in aggregated_quantities.items():
+            available_stock = int(book_snapshots[book_id].get("stock", 0))
+            if available_stock < quantity:
+                return Response(
+                    {"error": f"Book #{book_id} only has {available_stock} items left in stock"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
         # Create order
         order = Order.objects.create(customer_id=customer_id, status="PENDING")
 
-        total_amount = Decimal("0")
         for item in items_data:
             OrderItem.objects.create(
                 order=order,
@@ -44,7 +123,24 @@ class OrderListCreate(APIView):
                 quantity=item["quantity"],
                 unit_price=Decimal(str(item["unit_price"])),
             )
-            total_amount += Decimal(str(item["unit_price"])) * item["quantity"]
+
+        for book_id, quantity in aggregated_quantities.items():
+            book = book_snapshots[book_id]
+            updated_stock = int(book.get("stock", 0)) - quantity
+            try:
+                stock_resp = requests.put(
+                    f"{BOOK_SERVICE_URL}/books/{book_id}/",
+                    json=_book_payload(book, updated_stock),
+                    timeout=5,
+                )
+                stock_resp.raise_for_status()
+            except requests.RequestException:
+                _restore_original_stock(book_snapshots)
+                order.delete()
+                return Response(
+                    {"error": "Unable to reserve stock for this order"},
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
 
         # Call pay-service to reserve payment
         try:
@@ -59,6 +155,7 @@ class OrderListCreate(APIView):
             )
             pay_resp.raise_for_status()
         except requests.RequestException:
+            _restore_original_stock(book_snapshots)
             order.status = "CANCELLED"
             order.save()
             return Response(
@@ -75,6 +172,7 @@ class OrderListCreate(APIView):
             )
             ship_resp.raise_for_status()
         except requests.RequestException:
+            _restore_original_stock(book_snapshots)
             order.status = "CANCELLED"
             order.save()
             # Compensate: cancel payment
@@ -122,6 +220,27 @@ class OrderStatusUpdate(APIView):
         new_status = request.data.get("status")
         if new_status not in ("PENDING", "CONFIRMED", "CANCELLED"):
             return Response({"error": "Invalid status"}, status=status.HTTP_400_BAD_REQUEST)
+
+        if order.status == "CANCELLED" and new_status != "CANCELLED":
+            return Response(
+                {"error": "Cancelled orders cannot move to another state"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if new_status == "CANCELLED" and order.status != "CANCELLED":
+            book_quantities: dict[int, int] = {}
+            book_snapshots: dict[int, dict] = {}
+            for item in order.items.all():
+                book_id = int(item.book_id)
+                book_quantities[book_id] = book_quantities.get(book_id, 0) + int(item.quantity)
+                try:
+                    book_resp = requests.get(f"{BOOK_SERVICE_URL}/books/{book_id}/", timeout=5)
+                    book_resp.raise_for_status()
+                    book_snapshots[book_id] = book_resp.json()
+                except requests.RequestException:
+                    continue
+            _increase_stock(book_snapshots, book_quantities)
+
         order.status = new_status
         order.save()
         serializer = OrderSerializer(order)

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Book Detail{% endblock %}
+{% block content %}
+<section class="hero">
+    <h2>{{ book.title }}</h2>
+    <p>{{ book.author }}{% if category %} • {{ category.name }}{% endif %}</p>
+</section>
+
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+<section class="stats" style="margin-bottom: 14px;">
+    <article class="stat"><p class="label">Price</p><p class="value">${{ book.price }}</p></article>
+    <article class="stat"><p class="label">Stock</p><p class="value">{{ book.stock }}</p></article>
+    <article class="stat"><p class="label">Average Rating</p><p class="value">{{ average_rating }}</p></article>
+    <article class="stat"><p class="label">Reviews</p><p class="value">{{ review_count }}</p></article>
+</section>
+
+<section class="split" style="margin-bottom: 14px;">
+    <article class="card">
+        <h3>Book Summary</h3>
+        <p>Book ID: <strong>{{ book.id }}</strong></p>
+        {% if category %}
+        <p>Category: <strong>{{ category.name }}</strong></p>
+        <p>{{ category.description }}</p>
+        {% endif %}
+        {% if active_customer %}
+        <p>Shopping as <strong>{{ active_customer.name }}</strong>. Cart items: <strong>{{ cart_item_count }}</strong></p>
+        <p><a class="muted-link" href="/books/?customer_id={{ active_customer.id }}">Back to storefront</a></p>
+        {% endif %}
+    </article>
+    <article class="card">
+        <h3>Add to Cart</h3>
+        {% if active_customer and book.stock|add:0 > 0 %}
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add-to-cart">
+            <input name="quantity" type="number" min="1" max="{{ book.stock }}" value="1">
+            <button type="submit">Add to Cart</button>
+        </form>
+        <p><a class="muted-link" href="/cart/{{ active_customer.id }}/">Open cart</a></p>
+        {% else %}
+        <p>This book is currently out of stock.</p>
+        {% endif %}
+    </article>
+</section>
+
+<section class="split">
+    <article class="card">
+        <h3>Customer Reviews</h3>
+        <table>
+            <tr><th>Customer</th><th>Rating</th><th>Comment</th><th>Created</th></tr>
+            {% for review in reviews %}
+            <tr>
+                <td>{{ review.customer_id }}</td>
+                <td>{{ review.rating }}</td>
+                <td>{{ review.comment }}</td>
+                <td>{{ review.created_at }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">No reviews yet for this book.</td></tr>
+            {% endfor %}
+        </table>
+    </article>
+    <article class="card">
+        <h3>Related Books</h3>
+        <ul class="list">
+            {% for related in related_books %}
+            <li><a class="muted-link" href="/books/{{ related.id }}/?customer_id={{ active_customer.id|default:'' }}">{{ related.title }}</a> by {{ related.author }}</li>
+            {% empty %}
+            <li>No related books in this category yet.</li>
+            {% endfor %}
+        </ul>
+    </article>
+</section>
+{% endblock %}

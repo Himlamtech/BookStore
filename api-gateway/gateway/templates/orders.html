@@ -2,48 +2,56 @@
 {% block title %}Orders{% endblock %}
 {% block content %}
 <section class="hero">
-    <h2>Orders</h2>
-    <p>Giám sát trạng thái đơn hàng và danh sách item từ order-service.</p>
+    <h2>Order Lifecycle</h2>
+    <p>Theo dõi trạng thái order, payment, shipment theo customer thật thay vì chỉ danh sách thô.</p>
 </section>
-
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
 
+<section class="card" style="margin-bottom: 14px;">
+    <h3>Filter by Customer</h3>
+    <form method="get" style="grid-template-columns: 1fr auto;">
+        <input name="customer_id" placeholder="Customer ID" value="{{ selected_customer_id }}">
+        <button type="submit">Load Orders</button>
+    </form>
+    {% if selected_customer %}
+    <p>Showing orders for <strong>{{ selected_customer.name }}</strong> (ID {{ selected_customer.id }}).</p>
+    <p><a class="muted-link" href="/cart/{{ selected_customer.id }}/">Open this customer's cart</a></p>
+    {% endif %}
+</section>
+
 <section class="stats" style="margin-bottom: 14px;">
-    <article class="stat">
-        <p class="label">Total Orders</p>
-        <p class="value">{{ order_count }}</p>
-    </article>
-    <article class="stat">
-        <p class="label">Confirmed</p>
-        <p class="value">{{ confirmed_count }}</p>
-    </article>
+    <article class="stat"><p class="label">Orders</p><p class="value">{{ order_count }}</p></article>
+    <article class="stat"><p class="label">Confirmed</p><p class="value">{{ confirmed_count }}</p></article>
 </section>
 
 <table>
-    <tr><th>Order ID</th><th>Customer ID</th><th>Status</th><th>Items</th></tr>
+    <tr><th>Order ID</th><th>Customer</th><th>Status</th><th>Items</th><th>Payment</th><th>Shipment</th><th>Update</th></tr>
     {% for order in orders %}
     <tr>
         <td>{{ order.id }}</td>
         <td>{{ order.customer_id }}</td>
-        <td>
-            {% if order.status == "CONFIRMED" %}
-                <span class="badge ok">{{ order.status }}</span>
-            {% elif order.status == "PENDING" %}
-                <span class="badge warn">{{ order.status }}</span>
-            {% else %}
-                <span class="badge neutral">{{ order.status }}</span>
-            {% endif %}
-        </td>
+        <td>{{ order.status }}</td>
         <td>
             {% for item in order.items %}
-                Book #{{ item.book_id }} x{{ item.quantity }}<br>
+                Book #{{ item.book_id }} x{{ item.quantity }} @ {{ item.unit_price }}<br>
             {% empty %}
                 No items
             {% endfor %}
         </td>
+        <td>{% for payment in order.payments %}#{{ payment.id }} {{ payment.status }}<br>{% empty %}-{% endfor %}</td>
+        <td>{% for shipment in order.shipments %}#{{ shipment.id }} {{ shipment.status }}<br>{% empty %}-{% endfor %}</td>
+        <td>
+            <form method="post" style="grid-template-columns: 1fr auto; margin: 0; padding: 0; border: none; background: transparent;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="status">
+                <input type="hidden" name="order_id" value="{{ order.id }}">
+                <input name="status" placeholder="PENDING / CONFIRMED / CANCELLED" value="{{ order.status }}">
+                <button type="submit">Save</button>
+            </form>
+        </td>
     </tr>
     {% empty %}
-    <tr><td colspan="4">No orders found.</td></tr>
+    <tr><td colspan="7">No orders found.</td></tr>
     {% endfor %}
 </table>
 {% endblock %}

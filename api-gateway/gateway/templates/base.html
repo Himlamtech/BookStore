@@ -40,12 +40,13 @@
         }
 
         .shell {
-            width: min(1260px, 95vw);
-            margin: 0 auto;
-            padding: 22px 0 32px;
+            width: min(1560px, calc(100vw - 48px));
+            margin: 0;
+            margin-left: clamp(16px, 2.4vw, 32px);
+            padding: 24px 0 36px;
             display: grid;
-            grid-template-columns: 260px 1fr;
-            gap: 14px;
+            grid-template-columns: 300px minmax(0, 1fr);
+            gap: 18px;
             align-items: start;
         }
 
@@ -55,7 +56,7 @@
             background: rgba(255, 255, 255, 0.92);
             backdrop-filter: blur(6px);
             box-shadow: var(--shadow);
-            padding: 18px 14px;
+            padding: 22px 18px;
             position: sticky;
             top: 16px;
         }
@@ -87,6 +88,21 @@
             background: #ffffff;
         }
 
+        .nav-section {
+            margin-top: 14px;
+            display: grid;
+            gap: 8px;
+        }
+
+        .nav-label {
+            margin: 10px 4px 2px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
         nav a:hover {
             border-color: var(--line);
             background: var(--panel-soft);
@@ -95,10 +111,11 @@
 
         .content {
             min-width: 0;
+            max-width: 1240px;
         }
 
         .page {
-            padding: 18px;
+            padding: 20px;
             border: 1px solid var(--line);
             border-radius: 18px;
             background: var(--panel);
@@ -277,8 +294,9 @@
 
         @media (max-width: 900px) {
             .shell { grid-template-columns: 1fr; }
+            .shell { width: min(100vw - 24px, 980px); margin-left: 12px; }
             .sidebar { position: static; }
-            nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            nav { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 640px) {
@@ -295,10 +313,29 @@
         <aside class="sidebar">
             <h1 class="brand">Book<span>Store</span> Console</h1>
             <nav>
-                <a href="/">Dashboard</a>
-                <a href="/books/">Books</a>
-                <a href="/customers/">Customers</a>
-                <a href="/orders/">Orders</a>
+                <div class="nav-section">
+                    <p class="nav-label">Overview</p>
+                    <a href="/">Dashboard</a>
+                </div>
+                <div class="nav-section">
+                    <p class="nav-label">Core Ops</p>
+                    <a href="/books/">Books</a>
+                    <a href="/categories/">Categories</a>
+                    <a href="/customers/">Customers</a>
+                    <a href="/orders/">Orders</a>
+                </div>
+                <div class="nav-section">
+                    <p class="nav-label">Workflow</p>
+                    <a href="/payments/">Payments</a>
+                    <a href="/shipments/">Shipments</a>
+                    <a href="/reviews/">Reviews</a>
+                    <a href="/recommendations/">Recommendations</a>
+                </div>
+                <div class="nav-section">
+                    <p class="nav-label">Admin</p>
+                    <a href="/staff/">Staff</a>
+                    <a href="/managers/">Managers</a>
+                </div>
             </nav>
         </aside>
         <section class="content">

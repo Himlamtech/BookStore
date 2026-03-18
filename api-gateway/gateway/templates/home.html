@@ -2,9 +2,9 @@
 {% block title %}Home{% endblock %}
 {% block content %}
 <section class="hero">
-    <h2>BookStore Operations Dashboard</h2>
-    <p>Realtime control panel cho hệ thống microservice. Bạn có thể quản trị sách, khách hàng,
-        theo dõi đơn hàng và kiểm tra trạng thái tích hợp liên dịch vụ tại một nơi.</p>
+    <h2>BookStore Journey Dashboard</h2>
+    <p>Góc nhìn thực tế của một bookstore: chọn khách hàng, duyệt sách, xem giỏ hàng, đặt đơn,
+        theo dõi thanh toán, giao hàng và recommendation.</p>
 </section>
 
 {% if notices %}
@@ -14,38 +14,66 @@
 {% endif %}
 
 <section class="stats">
-    <article class="stat">
-        <p class="label">Books</p>
-        <p class="value">{{ book_count }}</p>
+    <article class="stat"><p class="label">Books</p><p class="value">{{ book_count }}</p></article>
+    <article class="stat"><p class="label">Customers</p><p class="value">{{ customer_count }}</p></article>
+    <article class="stat"><p class="label">Orders</p><p class="value">{{ order_count }}</p></article>
+    <article class="stat"><p class="label">Confirmed</p><p class="value">{{ confirmed_orders }}</p></article>
+</section>
+
+<section class="split" style="margin-top: 14px;">
+    <article class="card">
+        <h3>Active Customer</h3>
+        <form method="get" style="grid-template-columns: minmax(0, 1fr) auto;">
+            <input name="customer_id" placeholder="Customer ID" type="number"
+                   value="{{ active_customer.id|default:'' }}">
+            <button type="submit">Switch</button>
+        </form>
+        {% if active_customer %}
+            <p><strong>{{ active_customer.name }}</strong> • {{ active_customer.email }}</p>
+            <p>Cart items: <strong>{{ cart_item_count }}</strong></p>
+            <p><a class="muted-link" href="/books/?customer_id={{ active_customer.id }}">Browse books as this customer</a></p>
+            <p><a class="muted-link" href="/cart/{{ active_customer.id }}/">Open cart and checkout</a></p>
+            <p><a class="muted-link" href="/recommendations/?customer_id={{ active_customer.id }}">View recommendations</a></p>
+            <p><a class="muted-link" href="/orders/?customer_id={{ active_customer.id }}">Track order history</a></p>
+        {% endif %}
     </article>
-    <article class="stat">
-        <p class="label">Customers</p>
-        <p class="value">{{ customer_count }}</p>
-    </article>
-    <article class="stat">
-        <p class="label">Orders</p>
-        <p class="value">{{ order_count }}</p>
-    </article>
-    <article class="stat">
-        <p class="label">Confirmed</p>
-        <p class="value">{{ confirmed_orders }}</p>
+    <article class="card">
+        <h3>Featured Books</h3>
+        <ul class="list">
+            {% for book in featured_books %}
+                <li><a class="muted-link" href="/books/{{ book.id }}/?customer_id={{ active_customer.id|default:'' }}">{{ book.title }}</a> by {{ book.author }} • stock {{ book.stock }}</li>
+            {% empty %}
+                <li>No featured books available.</li>
+            {% endfor %}
+        </ul>
     </article>
 </section>
 
 <section class="split" style="margin-top: 14px;">
     <article class="card">
-        <h3>Quick Actions</h3>
-        <p><a class="muted-link" href="/books/">Open Book Management</a></p>
-        <p><a class="muted-link" href="/customers/">Open Customer Management</a></p>
-        <p><a class="muted-link" href="/orders/">Open Order Tracking</a></p>
+        <h3>Latest Orders</h3>
+        <table>
+            <tr><th>ID</th><th>Status</th><th>Payment</th><th>Shipment</th></tr>
+            {% for order in latest_orders %}
+            <tr>
+                <td>{{ order.id }}</td>
+                <td>{{ order.status }}</td>
+                <td>{% for payment in order.payments %}{{ payment.status }}{% empty %}-{% endfor %}</td>
+                <td>{% for shipment in order.shipments %}{{ shipment.status }}{% empty %}-{% endfor %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">No orders for the active customer yet.</td></tr>
+            {% endfor %}
+        </table>
     </article>
     <article class="card">
-        <h3>System Notes</h3>
+        <h3>Recommended Next Reads</h3>
         <ul class="list">
-            <li>Gateway luôn render được UI ngay cả khi một service upstream lỗi.</li>
-            <li>Seed data script có thể tạo nhanh dữ liệu demo lớn cho tất cả service.</li>
-            <li>Địa chỉ truy cập mặc định: <strong>http://localhost:8080</strong>.</li>
-            <li>Pending orders hiện tại: <strong>{{ pending_orders }}</strong>.</li>
+            {% for book in recommended_books %}
+                <li><a class="muted-link" href="/books/{{ book.id }}/?customer_id={{ active_customer.id|default:'' }}">{{ book.title }}</a> by {{ book.author }} • ${{ book.price }}</li>
+            {% empty %}
+                <li>No recommendations available yet.</li>
+            {% endfor %}
         </ul>
     </article>
 </section>

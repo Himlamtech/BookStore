@@ -2,58 +2,108 @@
 {% block title %}Books{% endblock %}
 {% block content %}
 <section class="hero">
-    <h2>Book Management</h2>
-    <p>Thêm sách mới và theo dõi tồn kho trực tiếp từ book-service.</p>
+    <h2>Browse Books</h2>
+    <p>Đây là storefront chính: chọn customer hiện tại, tìm sách theo nhu cầu, xem chi tiết và thêm vào giỏ.</p>
 </section>
 
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
 
 <section class="stats" style="margin-bottom: 14px;">
-    <article class="stat">
-        <p class="label">Total Books</p>
-        <p class="value">{{ book_count }}</p>
-    </article>
-    <article class="stat">
-        <p class="label">In Stock</p>
-        <p class="value">{{ in_stock_count }}</p>
-    </article>
-    <article class="stat">
-        <p class="label">Out of Stock</p>
-        <p class="value">{{ out_of_stock_count }}</p>
-    </article>
-    <article class="stat">
-        <p class="label">Service</p>
-        <p class="value" style="font-size: 16px; padding-top: 8px;">book-service</p>
-    </article>
+    <article class="stat"><p class="label">Available Books</p><p class="value">{{ book_count }}</p></article>
+    <article class="stat"><p class="label">In Stock</p><p class="value">{{ in_stock_count }}</p></article>
+    <article class="stat"><p class="label">Cart Items</p><p class="value">{{ cart_item_count }}</p></article>
+    <article class="stat"><p class="label">Customer</p><p class="value" style="font-size:16px;padding-top:8px;">{{ active_customer.name|default:"N/A" }}</p></article>
 </section>
 
-<form method="post">
-    {% csrf_token %}
-    <input name="title" placeholder="Book title" required>
-    <input name="author" placeholder="Author" required>
-    <input name="price" placeholder="Price" type="number" step="0.01" required>
-    <input name="stock" placeholder="Stock" type="number" required>
-    <button type="submit">Add Book</button>
-</form>
+<section class="card" style="margin-bottom: 14px;">
+    <h3>Shopping Context</h3>
+    <form method="get" style="grid-template-columns: minmax(0, 1fr) auto;">
+        <input name="customer_id" placeholder="Customer ID" type="number"
+               value="{{ active_customer.id|default:'' }}" required>
+        <button type="submit">Switch Customer</button>
+    </form>
+    {% if active_customer %}
+    <p>Current customer: <strong>{{ active_customer.name }}</strong> (ID {{ active_customer.id }})</p>
+    <p><a class="muted-link" href="/cart/{{ active_customer.id }}/">View cart and checkout</a></p>
+    {% else %}
+    <p>Select a customer to start shopping.</p>
+    {% endif %}
+</section>
+
+<section class="card" style="margin-bottom: 14px;">
+    <h3>Search and Filter</h3>
+    <form method="get">
+        <input type="hidden" name="customer_id" value="{{ active_customer.id|default:'' }}">
+        <input name="q" placeholder="Search by title or author" value="{{ query }}">
+        <input name="category_id" placeholder="Category ID" type="number" value="{{ selected_category_id }}">
+        <input name="stock" placeholder="in / out" value="{{ selected_stock }}">
+        <input name="sort" placeholder="newest / price-asc / price-desc / title-asc" value="{{ selected_sort }}">
+        <button type="submit">Apply</button>
+    </form>
+</section>
 
 <table>
-    <tr><th>ID</th><th>Title</th><th>Author</th><th>Price</th><th>Stock</th></tr>
+    <tr><th>ID</th><th>Title</th><th>Author</th><th>Price</th><th>Stock</th><th>Details</th><th>Add to Cart</th></tr>
     {% for book in books %}
     <tr>
         <td>{{ book.id }}</td>
         <td>{{ book.title }}</td>
         <td>{{ book.author }}</td>
         <td>${{ book.price }}</td>
+        <td>{% if book.stock|add:0 > 0 %}<span class="badge ok">{{ book.stock }}</span>{% else %}<span class="badge warn">{{ book.stock }}</span>{% endif %}</td>
+        <td><a class="muted-link" href="/books/{{ book.id }}/?customer_id={{ active_customer.id|default:'' }}">Open</a></td>
         <td>
-            {% if book.stock|add:0 > 0 %}
-                <span class="badge ok">{{ book.stock }}</span>
+            {% if active_customer and book.stock|add:0 > 0 %}
+            <form method="post" style="grid-template-columns: 92px 76px; margin: 0; padding: 0; border: none; background: transparent;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add-to-cart">
+                <input type="hidden" name="book_id" value="{{ book.id }}">
+                <input type="number" name="quantity" min="1" max="{{ book.stock }}" value="1">
+                <button type="submit">Add</button>
+            </form>
             {% else %}
-                <span class="badge warn">0</span>
+            -
             {% endif %}
         </td>
     </tr>
     {% empty %}
-    <tr><td colspan="5">No books found.</td></tr>
+    <tr><td colspan="7">No books found.</td></tr>
     {% endfor %}
 </table>
+
+<section class="split" style="margin-top: 16px;">
+    <article class="card">
+        <h3>Create Book</h3>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create">
+            <input name="title" placeholder="Book title" required>
+            <input name="author" placeholder="Author" required>
+            <input name="price" placeholder="Price" type="number" step="0.01" required>
+            <input name="stock" placeholder="Stock" type="number" required>
+            <input name="catalog_id" placeholder="Category ID" type="number">
+            <button type="submit">Create</button>
+        </form>
+    </article>
+    <article class="card">
+        <h3>Update or Delete</h3>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update">
+            <input name="book_id" placeholder="Book ID" type="number" required>
+            <input name="title" placeholder="New title" required>
+            <input name="author" placeholder="New author" required>
+            <input name="price" placeholder="New price" type="number" step="0.01" required>
+            <input name="stock" placeholder="New stock" type="number" required>
+            <input name="catalog_id" placeholder="Category ID" type="number">
+            <button type="submit">Update</button>
+        </form>
+        <form method="post" style="grid-template-columns: 1fr auto;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete">
+            <input name="book_id" placeholder="Book ID to delete" type="number" required>
+            <button type="submit">Delete</button>
+        </form>
+    </article>
+</section>
 {% endblock %}

@@ -1,3 +1,6 @@
+import os
+
+import requests
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -5,11 +8,47 @@ from rest_framework.views import APIView
 from app.models import Review
 from app.serializers import ReviewSerializer
 
+ORDER_SERVICE_URL = os.environ.get("ORDER_SERVICE_URL", "http://order-service:8000")
+
 
 class ReviewCreate(APIView):
     """Submit a new review."""
 
     def post(self, request) -> Response:
+        customer_id = request.data.get("customer_id")
+        book_id = request.data.get("book_id")
+        if not customer_id or not book_id:
+            return Response(
+                {"error": "customer_id and book_id are required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            resp = requests.get(f"{ORDER_SERVICE_URL}/orders/", timeout=5)
+            resp.raise_for_status()
+        except requests.RequestException:
+            return Response(
+                {"error": "Order service unavailable"},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+        purchased = False
+        for order in resp.json():
+            if int(order.get("customer_id", 0)) != int(customer_id):
+                continue
+            for item in order.get("items", []):
+                if int(item.get("book_id", 0)) == int(book_id):
+                    purchased = True
+                    break
+            if purchased:
+                break
+
+        if not purchased:
+            return Response(
+                {"error": "Customer can only review books they have purchased"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         serializer = ReviewSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()

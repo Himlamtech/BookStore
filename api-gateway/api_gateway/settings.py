@@ -1,4 +1,5 @@
 import os
+import sys
 """
 Django settings for api_gateway project.
 
@@ -77,6 +78,12 @@ WSGI_APPLICATION = 'api_gateway.wsgi.application'
 
 def _database_config() -> dict:
     """Build database config from DATABASE_URL (mysql or sqlite fallback)."""
+    if "test" in sys.argv:
+        return {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "test_db.sqlite3",
+        }
+
     database_url = os.environ.get("DATABASE_URL")
     if not database_url:
         return {
@@ -143,3 +150,5 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
