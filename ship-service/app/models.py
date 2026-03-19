@@ -6,7 +6,7 @@ class Shipment(models.Model):
 
     STATUS_CHOICES = [
         ("PENDING", "Pending"),
-        ("RESERVED", "Reserved"),
+        ("PROCESSING", "Processing"),
         ("SHIPPED", "Shipped"),
         ("DELIVERED", "Delivered"),
         ("FAILED", "Failed"),

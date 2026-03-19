@@ -3,83 +3,76 @@
 {% block content %}
 <section class="hero">
     <h2>Shipment Workflow</h2>
-    <p>Theo dõi địa chỉ giao hàng và trạng thái shipment theo từng order thật, không còn màn hình trống.</p>
-</section>
-{% if error %}<p class="error">{{ error }}</p>{% endif %}
-
-<section class="split" style="margin-bottom: 14px;">
-    <article class="card">
-        <h3>Selected Order</h3>
-        <form method="get" style="grid-template-columns: 1fr auto;">
-            <input name="order_id" placeholder="Order ID" type="number" value="{{ queried_order_id }}" required>
-            <button type="submit">Load</button>
-        </form>
-        {% if selected_order %}
-        <p>Order <strong>#{{ selected_order.id }}</strong> of customer {{ selected_order.customer_id }}</p>
-        <p>Status: <strong>{{ selected_order.status }}</strong></p>
-        <p><a class="muted-link" href="/orders/?customer_id={{ selected_order.customer_id }}">Open related orders</a></p>
-        {% else %}
-        <p>No order available yet.</p>
-        {% endif %}
-    </article>
-    <article class="card">
-        <h3>Create Shipment Reservation</h3>
-        <form method="post">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="reserve">
-            <input name="order_id" placeholder="Order ID" type="number" value="{{ queried_order_id }}" required>
-            <input name="address" placeholder="Shipping address"
-                   value="123 Demo Street, District 1, Ho Chi Minh City" required>
-            <button type="submit">Reserve</button>
-        </form>
-    </article>
+    <p>Staff cập nhật trạng thái giao hàng theo đúng luồng pending → processing → shipped → delivered.</p>
 </section>
 
-<table>
-    <tr><th>ID</th><th>Order</th><th>Address</th><th>Status</th><th>Created</th><th>Actions</th></tr>
-    {% for shipment in shipments %}
-    <tr>
-        <td>{{ shipment.id }}</td>
-        <td>{{ shipment.order_id }}</td>
-        <td>{{ shipment.address }}</td>
-        <td>{{ shipment.status }}</td>
-        <td>{{ shipment.created_at }}</td>
-        <td>
-            <form method="post" style="grid-template-columns: auto auto; margin: 0; padding: 0; border: none; background: transparent;">
-                {% csrf_token %}
-                <input type="hidden" name="order_id" value="{{ queried_order_id }}">
-                <input type="hidden" name="shipment_id" value="{{ shipment.id }}">
-                <input type="hidden" name="action" value="confirm">
-                <button type="submit">Ship</button>
-            </form>
-            <form method="post" style="grid-template-columns: auto; margin: 6px 0 0; padding: 0; border: none; background: transparent;">
-                {% csrf_token %}
-                <input type="hidden" name="order_id" value="{{ queried_order_id }}">
-                <input type="hidden" name="shipment_id" value="{{ shipment.id }}">
-                <input type="hidden" name="action" value="cancel">
-                <button type="submit">Cancel</button>
-            </form>
-        </td>
-    </tr>
-    {% empty %}
-    <tr><td colspan="6">No shipments loaded for this order.</td></tr>
-    {% endfor %}
-</table>
+{% if error %}<div class="notice">{{ error }}</div>{% endif %}
 
-<section class="card" style="margin-top: 16px;">
-    <h3>Quick Orders</h3>
+<section class="card">
+    <form method="get" class="inline-form">
+        <select name="status">
+            <option value="">All statuses</option>
+            <option value="PENDING" {% if selected_status == "PENDING" %}selected{% endif %}>PENDING</option>
+            <option value="PROCESSING" {% if selected_status == "PROCESSING" %}selected{% endif %}>PROCESSING</option>
+            <option value="SHIPPED" {% if selected_status == "SHIPPED" %}selected{% endif %}>SHIPPED</option>
+            <option value="DELIVERED" {% if selected_status == "DELIVERED" %}selected{% endif %}>DELIVERED</option>
+        </select>
+        <button type="submit">Filter</button>
+    </form>
+</section>
+
+<section class="card" style="margin-top:16px;">
     <table>
-        <tr><th>Order</th><th>Customer</th><th>Status</th><th>Open</th></tr>
-        {% for order in orders %}
+        <tr><th>ID</th><th>Order</th><th>Customer</th><th>Address</th><th>Status</th><th>Update</th></tr>
+        {% for shipment in shipments %}
         <tr>
-            <td>#{{ order.id }}</td>
-            <td>{{ order.customer_id }}</td>
-            <td>{{ order.status }}</td>
-            <td><a class="muted-link" href="/shipments/?order_id={{ order.id }}">View shipment</a></td>
+            <td>{{ shipment.id }}</td>
+            <td>#{{ shipment.order_id }}</td>
+            <td>{{ shipment.customer_id }}</td>
+            <td>{{ shipment.address }}</td>
+            <td><span class="pill">{{ shipment.status }}</span></td>
+            <td>
+                <div class="actions">
+                    {% if shipment.status == "PENDING" %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="status">
+                        <input type="hidden" name="shipment_id" value="{{ shipment.id }}">
+                        <input type="hidden" name="status" value="PROCESSING">
+                        <button type="submit">Mark Processing</button>
+                    </form>
+                    {% endif %}
+                    {% if shipment.status == "PROCESSING" %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="status">
+                        <input type="hidden" name="shipment_id" value="{{ shipment.id }}">
+                        <input type="hidden" name="status" value="SHIPPED">
+                        <button type="submit">Mark Shipped</button>
+                    </form>
+                    {% endif %}
+                    {% if shipment.status == "SHIPPED" %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="status">
+                        <input type="hidden" name="shipment_id" value="{{ shipment.id }}">
+                        <input type="hidden" name="status" value="DELIVERED">
+                        <button type="submit">Mark Delivered</button>
+                    </form>
+                    {% endif %}
+                    {% if shipment.status != "DELIVERED" and shipment.status != "CANCELLED" %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="cancel">
+                        <input type="hidden" name="shipment_id" value="{{ shipment.id }}">
+                        <button class="secondary" type="submit">Cancel</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </td>
         </tr>
-        {% empty %}
-        <tr><td colspan="4">No orders available.</td></tr>
         {% endfor %}
     </table>
 </section>
 {% endblock %}
+

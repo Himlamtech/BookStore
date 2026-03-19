@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Manager Dashboard{% endblock %}
+{% block content %}
+<section class="hero">
+    <h2>Manager Dashboard</h2>
+    <p>Tổng quan KPI cho người quản trị: số sách, khách hàng, đơn hàng, doanh thu đã xác nhận và các tác vụ cần quyết định.</p>
+</section>
+
+{% for notice in notices %}
+    <div class="notice">{{ notice }}</div>
+{% endfor %}
+
+<section class="grid four">
+    <article class="metric"><p class="label">Books</p><p class="value">{{ book_count }}</p></article>
+    <article class="metric"><p class="label">Customers</p><p class="value">{{ customer_count }}</p></article>
+    <article class="metric"><p class="label">Orders</p><p class="value">{{ order_count }}</p></article>
+    <article class="metric"><p class="label">Staff</p><p class="value">{{ staff_count }}</p></article>
+</section>
+
+<section class="grid three" style="margin-top:16px;">
+    <article class="metric"><p class="label">Confirmed Revenue</p><p class="value">${{ confirmed_revenue }}</p></article>
+    <article class="metric"><p class="label">Pending Orders</p><p class="value">{{ pending_orders }}</p></article>
+    <article class="metric"><p class="label">Pending Payments</p><p class="value">{{ pending_payments }}</p></article>
+</section>
+
+<section class="grid two" style="margin-top:16px;">
+    <article class="card">
+        <h3>Management Actions</h3>
+        <p><a class="link" href="/manager/payments/">Confirm payments</a></p>
+        <p><a class="link" href="/manager/staff/">Manage staff</a></p>
+        <p><a class="link" href="/managers/">Manager directory</a></p>
+    </article>
+    <article class="card">
+        <h3>Top Products</h3>
+        {% if top_books %}
+        <ul class="list">
+            {% for book in top_books %}
+            <li>{{ book.title }} • sold {{ book.quantity }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty">Chưa có dữ liệu bán hàng.</div>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

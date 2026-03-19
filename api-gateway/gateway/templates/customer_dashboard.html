@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Customer Dashboard{% endblock %}
+{% block content %}
+<section class="hero">
+    <h2>Customer Dashboard</h2>
+    <p>Điểm bắt đầu rõ ràng cho actor khách hàng: chọn customer, đi tới mua sách, quản lý giỏ, theo dõi đơn và xem gợi ý tiếp theo.</p>
+</section>
+
+{% for notice in notices %}
+    <div class="notice">{{ notice }}</div>
+{% endfor %}
+
+<section class="card">
+    <h3>Active Customer</h3>
+    <form method="get" class="inline-form">
+        <select name="customer_id">
+            {% for customer in customers %}
+            <option value="{{ customer.id }}" {% if active_customer and customer.id == active_customer.id %}selected{% endif %}>
+                #{{ customer.id }} - {{ customer.name }}
+            </option>
+            {% endfor %}
+        </select>
+        <button type="submit">Switch</button>
+    </form>
+    {% if active_customer %}
+    <p><strong>{{ active_customer.name }}</strong> • {{ active_customer.email }}</p>
+    {% endif %}
+</section>
+
+<section class="grid four" style="margin-top:16px;">
+    <article class="metric"><p class="label">Books</p><p class="value">{{ book_count }}</p></article>
+    <article class="metric"><p class="label">Cart Items</p><p class="value">{{ cart_item_count }}</p></article>
+    <article class="metric"><p class="label">Recent Orders</p><p class="value">{{ latest_orders|length }}</p></article>
+    <article class="metric"><p class="label">Recommendations</p><p class="value">{{ recommended_books|length }}</p></article>
+</section>
+
+<section class="grid three" style="margin-top:16px;">
+    <article class="card">
+        <h3>Shopping</h3>
+        {% if active_customer %}
+        <p><a class="link" href="/books/?customer_id={{ active_customer.id }}">Browse books</a></p>
+        <p><a class="link" href="/cart/{{ active_customer.id }}/">Open cart</a></p>
+        <p><a class="link" href="/orders/?customer_id={{ active_customer.id }}">My orders</a></p>
+        {% endif %}
+    </article>
+    <article class="card">
+        <h3>Community</h3>
+        {% if active_customer %}
+        <p><a class="link" href="/reviews/?customer_id={{ active_customer.id }}">My reviews</a></p>
+        <p><a class="link" href="/recommendations/?customer_id={{ active_customer.id }}">Recommendations</a></p>
+        {% endif %}
+    </article>
+    <article class="card">
+        <h3>Featured Books</h3>
+        <ul class="list">
+            {% for book in featured_books %}
+            <li><a class="link" href="/books/{{ book.id }}/?customer_id={{ active_customer.id }}">{{ book.title }}</a></li>
+            {% empty %}
+            <li>Chưa có dữ liệu sách.</li>
+            {% endfor %}
+        </ul>
+    </article>
+</section>
+
+<section class="grid two" style="margin-top:16px;">
+    <article class="card">
+        <h3>Latest Orders</h3>
+        {% if latest_orders %}
+        <div class="stack">
+            {% for order in latest_orders %}
+            <div class="card">
+                <p><strong>Order #{{ order.id }}</strong> • Total ${{ order.total_amount }}</p>
+                <p>Status: <span class="pill warn">{{ order.status }}</span></p>
+                <p><a class="link" href="/orders/{{ order.id }}/?customer_id={{ active_customer.id }}">Open detail</a></p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">Khách này chưa có đơn hàng.</div>
+        {% endif %}
+    </article>
+    <article class="card">
+        <h3>Recommended Next Reads</h3>
+        {% if recommended_books %}
+        <ul class="list">
+            {% for book in recommended_books %}
+            <li><a class="link" href="/books/{{ book.id }}/?customer_id={{ active_customer.id }}">{{ book.title }}</a> • ${{ book.price }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty">Chưa có recommendation phù hợp.</div>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}
+

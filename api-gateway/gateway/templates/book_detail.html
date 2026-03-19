@@ -3,73 +3,89 @@
 {% block content %}
 <section class="hero">
     <h2>{{ book.title }}</h2>
-    <p>{{ book.author }}{% if category %} • {{ category.name }}{% endif %}</p>
+    <p>Trang chi tiết sách cho khách hàng: xem thông tin, rating, review và thêm vào giỏ hoặc đăng review nếu đã nhận hàng.</p>
 </section>
 
-{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if error %}<div class="notice">{{ error }}</div>{% endif %}
 
-<section class="stats" style="margin-bottom: 14px;">
-    <article class="stat"><p class="label">Price</p><p class="value">${{ book.price }}</p></article>
-    <article class="stat"><p class="label">Stock</p><p class="value">{{ book.stock }}</p></article>
-    <article class="stat"><p class="label">Average Rating</p><p class="value">{{ average_rating }}</p></article>
-    <article class="stat"><p class="label">Reviews</p><p class="value">{{ review_count }}</p></article>
-</section>
-
-<section class="split" style="margin-bottom: 14px;">
+<section class="grid two">
     <article class="card">
-        <h3>Book Summary</h3>
-        <p>Book ID: <strong>{{ book.id }}</strong></p>
-        {% if category %}
-        <p>Category: <strong>{{ category.name }}</strong></p>
-        <p>{{ category.description }}</p>
-        {% endif %}
+        <p><strong>Author:</strong> {{ book.author }}</p>
+        <p><strong>Category:</strong> {{ category.name|default:"N/A" }}</p>
+        <p><strong>Price:</strong> ${{ book.price }}</p>
+        <p><strong>Stock:</strong> {{ book.stock }}</p>
+        <p><strong>Average Rating:</strong> {{ average_rating }} ★</p>
         {% if active_customer %}
-        <p>Shopping as <strong>{{ active_customer.name }}</strong>. Cart items: <strong>{{ cart_item_count }}</strong></p>
-        <p><a class="muted-link" href="/books/?customer_id={{ active_customer.id }}">Back to storefront</a></p>
-        {% endif %}
-    </article>
-    <article class="card">
-        <h3>Add to Cart</h3>
-        {% if active_customer and book.stock|add:0 > 0 %}
         <form method="post">
             {% csrf_token %}
             <input type="hidden" name="action" value="add-to-cart">
-            <input name="quantity" type="number" min="1" max="{{ book.stock }}" value="1">
-            <button type="submit">Add to Cart</button>
+            <div class="inline-form">
+                <input type="number" name="quantity" min="1" value="1" style="max-width:100px;">
+                <button type="submit">Add to Cart</button>
+                <a class="link" href="/cart/{{ active_customer.id }}/">Open cart</a>
+            </div>
         </form>
-        <p><a class="muted-link" href="/cart/{{ active_customer.id }}/">Open cart</a></p>
+        {% endif %}
+    </article>
+    <article class="card">
+        <h3>Write Review</h3>
+        {% if active_customer %}
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create-review">
+            <select name="rating">
+                <option value="5">5 stars</option>
+                <option value="4">4 stars</option>
+                <option value="3">3 stars</option>
+                <option value="2">2 stars</option>
+                <option value="1">1 star</option>
+            </select>
+            <textarea name="comment" placeholder="Nội dung review"></textarea>
+            <button type="submit">Post Review</button>
+        </form>
+        <p>Backend sẽ chỉ cho phép review nếu customer đã nhận sách ở đơn delivered.</p>
         {% else %}
-        <p>This book is currently out of stock.</p>
+        <div class="empty">Chọn customer để thêm sách vào giỏ hoặc viết review.</div>
         {% endif %}
     </article>
 </section>
 
-<section class="split">
+<section class="grid two" style="margin-top:16px;">
     <article class="card">
-        <h3>Customer Reviews</h3>
-        <table>
-            <tr><th>Customer</th><th>Rating</th><th>Comment</th><th>Created</th></tr>
+        <h3>Reviews</h3>
+        {% if reviews %}
+        <div class="stack">
             {% for review in reviews %}
-            <tr>
-                <td>{{ review.customer_id }}</td>
-                <td>{{ review.rating }}</td>
-                <td>{{ review.comment }}</td>
-                <td>{{ review.created_at }}</td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="4">No reviews yet for this book.</td></tr>
+            <div class="card">
+                <p><strong>Customer #{{ review.customer_id }}</strong> • {{ review.rating }} ★</p>
+                <p>{{ review.comment }}</p>
+                {% if active_customer and active_customer.id == review.customer_id %}
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete-review">
+                    <input type="hidden" name="review_id" value="{{ review.id }}">
+                    <button class="secondary" type="submit">Delete My Review</button>
+                </form>
+                {% endif %}
+            </div>
             {% endfor %}
-        </table>
+        </div>
+        {% else %}
+        <div class="empty">Chưa có review nào cho sách này.</div>
+        {% endif %}
     </article>
     <article class="card">
         <h3>Related Books</h3>
+        {% if related_books %}
         <ul class="list">
             {% for related in related_books %}
-            <li><a class="muted-link" href="/books/{{ related.id }}/?customer_id={{ active_customer.id|default:'' }}">{{ related.title }}</a> by {{ related.author }}</li>
-            {% empty %}
-            <li>No related books in this category yet.</li>
+            <li><a class="link" href="/books/{{ related.id }}/?customer_id={{ active_customer.id|default:'' }}">{{ related.title }}</a> • ${{ related.price }}</li>
             {% endfor %}
         </ul>
+        {% else %}
+        <div class="empty">Không có sách liên quan.</div>
+        {% endif %}
     </article>
 </section>
 {% endblock %}
+

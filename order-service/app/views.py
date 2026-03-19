@@ -189,8 +189,8 @@ class OrderListCreate(APIView):
                 status=status.HTTP_502_BAD_GATEWAY,
             )
 
-        # Confirm order
-        order.status = "CONFIRMED"
+        # Keep order pending until payment/shipment progress through staff workflows.
+        order.status = "PENDING"
         order.save()
 
         serializer = OrderSerializer(order)

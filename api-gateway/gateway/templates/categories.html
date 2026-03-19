@@ -2,22 +2,21 @@
 {% block title %}Categories{% endblock %}
 {% block content %}
 <section class="hero">
-    <h2>Catalog Categories</h2>
-    <p>Quản lý category dùng chung cho book-service.</p>
+    <h2>Category Management</h2>
+    <p>Quản lý danh mục để staff có thể tổ chức catalog trước khi đưa sách ra storefront.</p>
 </section>
-{% if error %}<p class="error">{{ error }}</p>{% endif %}
-<section class="stats" style="margin-bottom: 14px;">
-    <article class="stat"><p class="label">Total Categories</p><p class="value">{{ category_count }}</p></article>
-</section>
-<section class="split" style="margin-bottom: 14px;">
+
+{% if error %}<div class="notice">{{ error }}</div>{% endif %}
+
+<section class="grid two">
     <article class="card">
         <h3>Create Category</h3>
-        <form method="post" style="grid-template-columns: 1fr 1.4fr auto;">
+        <form method="post">
             {% csrf_token %}
             <input type="hidden" name="action" value="create">
             <input name="name" placeholder="Category name" required>
-            <input name="description" placeholder="Description">
-            <button type="submit">Create</button>
+            <textarea name="description" placeholder="Description"></textarea>
+            <button type="submit">Create Category</button>
         </form>
     </article>
     <article class="card">
@@ -25,25 +24,32 @@
         <form method="post">
             {% csrf_token %}
             <input type="hidden" name="action" value="update">
-            <input name="category_id" placeholder="Category ID" type="number" required>
-            <input name="name" placeholder="New name" required>
-            <input name="description" placeholder="New description">
-            <button type="submit">Update</button>
+            <input name="category_id" type="number" placeholder="Category ID" required>
+            <input name="name" placeholder="Category name" required>
+            <textarea name="description" placeholder="Description"></textarea>
+            <button type="submit">Update Category</button>
         </form>
-        <form method="post" style="grid-template-columns: 1fr auto;">
+        <form method="post">
             {% csrf_token %}
             <input type="hidden" name="action" value="delete">
-            <input name="category_id" placeholder="Category ID to delete" type="number" required>
-            <button type="submit">Delete</button>
+            <input name="category_id" type="number" placeholder="Category ID to delete" required>
+            <button class="secondary" type="submit">Delete Category</button>
         </form>
     </article>
 </section>
-<table>
-    <tr><th>ID</th><th>Name</th><th>Description</th></tr>
-    {% for category in categories %}
-    <tr><td>{{ category.id }}</td><td>{{ category.name }}</td><td>{{ category.description }}</td></tr>
-    {% empty %}
-    <tr><td colspan="3">No categories found.</td></tr>
-    {% endfor %}
-</table>
+
+<section class="card" style="margin-top:16px;">
+    <h3>Category List</h3>
+    <table>
+        <tr><th>ID</th><th>Name</th><th>Description</th></tr>
+        {% for category in categories %}
+        <tr>
+            <td>{{ category.id }}</td>
+            <td>{{ category.name }}</td>
+            <td>{{ category.description }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
 {% endblock %}
+

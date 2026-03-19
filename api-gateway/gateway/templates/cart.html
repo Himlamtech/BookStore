@@ -2,64 +2,68 @@
 {% block title %}Cart{% endblock %}
 {% block content %}
 <section class="hero">
-    <h2>Cart of Customer #{{ customer_id }}</h2>
-    <p>Luồng mua hàng thực tế: xem giỏ, chỉnh quantity, checkout, rồi theo dõi order/payment/shipment.</p>
-</section>
-{% if error %}<p class="error">{{ error }}</p>{% endif %}
-
-<section class="stats" style="margin-bottom: 14px;">
-    <article class="stat"><p class="label">Cart ID</p><p class="value">{{ cart_id|default:"-" }}</p></article>
-    <article class="stat"><p class="label">Items</p><p class="value">{{ item_count }}</p></article>
-    <article class="stat"><p class="label">Quantity</p><p class="value">{{ total_quantity }}</p></article>
-    <article class="stat"><p class="label">Estimated Total</p><p class="value">${{ cart_total }}</p></article>
+    <h2>Cart & Checkout</h2>
+    <p>Màn hình mua hàng trung tâm cho customer: kiểm tra giỏ, cập nhật số lượng, rồi checkout để tạo order, payment và shipment.</p>
 </section>
 
-<section class="card" style="margin-bottom: 14px;">
-    <h3>Next Steps</h3>
-    <p><a class="muted-link" href="/books/?customer_id={{ customer_id }}">Continue shopping</a></p>
-    <p><a class="muted-link" href="/orders/?customer_id={{ customer_id }}">See all orders of this customer</a></p>
+{% if error %}<div class="notice">{{ error }}</div>{% endif %}
+
+<section class="grid four">
+    <article class="metric"><p class="label">Cart ID</p><p class="value">{{ cart_id|default:"-" }}</p></article>
+    <article class="metric"><p class="label">Items</p><p class="value">{{ item_count }}</p></article>
+    <article class="metric"><p class="label">Quantity</p><p class="value">{{ total_quantity }}</p></article>
+    <article class="metric"><p class="label">Total</p><p class="value">${{ cart_total }}</p></article>
 </section>
 
-<table>
-    <tr><th>Item ID</th><th>Book</th><th>Price</th><th>Quantity</th><th>Total</th><th>Actions</th></tr>
-    {% for item in items %}
-    <tr>
-        <td>{{ item.id }}</td>
-        <td>{{ item.title }}</td>
-        <td>${{ item.price }}</td>
-        <td>{{ item.quantity }}</td>
-        <td>${{ item.line_total }}</td>
-        <td>
-            <form method="post" style="grid-template-columns: 90px auto; margin: 0 0 6px; padding: 0; border: none; background: transparent;">
-                {% csrf_token %}
-                <input type="hidden" name="action" value="update-item">
-                <input type="hidden" name="item_id" value="{{ item.id }}">
-                <input name="quantity" type="number" min="1" value="{{ item.quantity }}">
-                <button type="submit">Update</button>
-            </form>
-            <form method="post" style="grid-template-columns: 1fr; margin: 0; padding: 0; border: none; background: transparent;">
-                {% csrf_token %}
-                <input type="hidden" name="action" value="delete-item">
-                <input type="hidden" name="item_id" value="{{ item.id }}">
-                <button type="submit">Remove</button>
-            </form>
-        </td>
-    </tr>
-    {% empty %}
-    <tr><td colspan="6">Cart is empty.</td></tr>
-    {% endfor %}
-</table>
+<section class="card" style="margin-top:16px;">
+    <p><a class="link" href="/books/?customer_id={{ customer_id }}">Continue shopping</a> | <a class="link" href="/orders/?customer_id={{ customer_id }}">My orders</a></p>
+</section>
 
-<section class="split" style="margin-top: 16px;">
+<section class="card" style="margin-top:16px;">
+    {% if items %}
+    <table>
+        <tr><th>Book</th><th>Price</th><th>Quantity</th><th>Line Total</th><th>Actions</th></tr>
+        {% for item in items %}
+        <tr>
+            <td>{{ item.title }}</td>
+            <td>${{ item.price }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>${{ item.line_total }}</td>
+            <td>
+                <div class="actions">
+                    <form method="post" class="inline-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update-item">
+                        <input type="hidden" name="item_id" value="{{ item.id }}">
+                        <input type="number" name="quantity" min="1" value="{{ item.quantity }}" style="max-width:90px;">
+                        <button type="submit">Update</button>
+                    </form>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete-item">
+                        <input type="hidden" name="item_id" value="{{ item.id }}">
+                        <button class="secondary" type="submit">Remove</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty">Giỏ hàng đang trống.</div>
+    {% endif %}
+</section>
+
+<section class="grid two" style="margin-top:16px;">
     <article class="card">
-        <h3>Add More Books</h3>
+        <h3>Add Book by ID</h3>
         <form method="post">
             {% csrf_token %}
             <input type="hidden" name="action" value="add-item">
             <input type="hidden" name="cart_id" value="{{ cart_id }}">
-            <input name="book_id" placeholder="Book ID" type="number" required>
-            <input name="quantity" placeholder="Quantity" type="number" required>
-            <button type="submit">Add</button>
+            <input name="book_id" type="number" placeholder="Book ID" required>
+            <input name="quantity" type="number" placeholder="Quantity" required>
+            <button type="submit">Add Item</button>
         </form>
     </article>
     <article class="card">
@@ -67,28 +71,15 @@
         <form method="post">
             {% csrf_token %}
             <input type="hidden" name="action" value="checkout">
-            <input name="payment_method" placeholder="CARD / COD / BANKING" value="CARD" required>
-            <input name="shipping_address" placeholder="Shipping address"
-                   value="123 Demo Street, District 1, Ho Chi Minh City" required>
+            <select name="payment_method">
+                <option value="CARD">Credit Card</option>
+                <option value="COD">Cash on Delivery</option>
+                <option value="BANKING">Banking</option>
+            </select>
+            <textarea name="shipping_address" placeholder="Shipping address" required>123 Demo Street, District 1, Ho Chi Minh City</textarea>
             <button type="submit">Place Order</button>
         </form>
     </article>
 </section>
-
-<section class="card" style="margin-top: 16px;">
-    <h3>Recent Orders for This Customer</h3>
-    <table>
-        <tr><th>Order</th><th>Status</th><th>Payment</th><th>Shipment</th></tr>
-        {% for order in orders %}
-        <tr>
-            <td>{{ order.id }}</td>
-            <td>{{ order.status }}</td>
-            <td>{% for payment in order.payments %}{{ payment.status }}{% empty %}-{% endfor %}</td>
-            <td>{% for shipment in order.shipments %}{{ shipment.status }}{% empty %}-{% endfor %}</td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="4">No orders yet for this customer.</td></tr>
-        {% endfor %}
-    </table>
-</section>
 {% endblock %}
+

@@ -2,85 +2,67 @@
 {% block title %}Payments{% endblock %}
 {% block content %}
 <section class="hero">
-    <h2>Payment Workflow</h2>
-    <p>Theo dõi và xử lý payment theo order thật. Trang này tự chọn order mới nhất nếu dữ liệu seed đã có.</p>
-</section>
-{% if error %}<p class="error">{{ error }}</p>{% endif %}
-
-<section class="split" style="margin-bottom: 14px;">
-    <article class="card">
-        <h3>Selected Order</h3>
-        <form method="get" style="grid-template-columns: 1fr auto;">
-            <input name="order_id" placeholder="Order ID" type="number" value="{{ queried_order_id }}" required>
-            <button type="submit">Load</button>
-        </form>
-        {% if selected_order %}
-        <p>Order <strong>#{{ selected_order.id }}</strong> of customer {{ selected_order.customer_id }}</p>
-        <p>Status: <strong>{{ selected_order.status }}</strong></p>
-        <p><a class="muted-link" href="/orders/?customer_id={{ selected_order.customer_id }}">Open related orders</a></p>
-        {% else %}
-        <p>No order available yet.</p>
-        {% endif %}
-    </article>
-    <article class="card">
-        <h3>Create Payment Reservation</h3>
-        <form method="post">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="reserve">
-            <input name="order_id" placeholder="Order ID" type="number" value="{{ queried_order_id }}" required>
-            <input name="amount" placeholder="Amount" type="number" step="0.01" required>
-            <input name="method" placeholder="CARD / COD / BANKING" value="CARD" required>
-            <button type="submit">Reserve</button>
-        </form>
-    </article>
+    <h2>{% if actor == "manager" %}Manager Payment Approval{% else %}Staff Payment Monitor{% endif %}</h2>
+    <p>Danh sách payment theo workflow reserved → confirmed → completed để manager hoặc staff nhìn rõ trạng thái của từng order.</p>
 </section>
 
-<table>
-    <tr><th>ID</th><th>Order</th><th>Amount</th><th>Method</th><th>Status</th><th>Created</th><th>Actions</th></tr>
-    {% for payment in payments %}
-    <tr>
-        <td>{{ payment.id }}</td>
-        <td>{{ payment.order_id }}</td>
-        <td>{{ payment.amount }}</td>
-        <td>{{ payment.method }}</td>
-        <td>{{ payment.status }}</td>
-        <td>{{ payment.created_at }}</td>
-        <td>
-            <form method="post" style="grid-template-columns: auto auto; margin: 0; padding: 0; border: none; background: transparent;">
-                {% csrf_token %}
-                <input type="hidden" name="order_id" value="{{ queried_order_id }}">
-                <input type="hidden" name="payment_id" value="{{ payment.id }}">
-                <input type="hidden" name="action" value="confirm">
-                <button type="submit">Confirm</button>
-            </form>
-            <form method="post" style="grid-template-columns: auto; margin: 6px 0 0; padding: 0; border: none; background: transparent;">
-                {% csrf_token %}
-                <input type="hidden" name="order_id" value="{{ queried_order_id }}">
-                <input type="hidden" name="payment_id" value="{{ payment.id }}">
-                <input type="hidden" name="action" value="cancel">
-                <button type="submit">Cancel</button>
-            </form>
-        </td>
-    </tr>
-    {% empty %}
-    <tr><td colspan="7">No payments loaded for this order.</td></tr>
-    {% endfor %}
-</table>
+{% if error %}<div class="notice">{{ error }}</div>{% endif %}
 
-<section class="card" style="margin-top: 16px;">
-    <h3>Quick Orders</h3>
+<section class="card">
+    <form method="get" class="inline-form">
+        <select name="status">
+            <option value="">All statuses</option>
+            <option value="RESERVED" {% if selected_status == "RESERVED" %}selected{% endif %}>RESERVED</option>
+            <option value="CONFIRMED" {% if selected_status == "CONFIRMED" %}selected{% endif %}>CONFIRMED</option>
+            <option value="COMPLETED" {% if selected_status == "COMPLETED" %}selected{% endif %}>COMPLETED</option>
+            <option value="CANCELLED" {% if selected_status == "CANCELLED" %}selected{% endif %}>CANCELLED</option>
+        </select>
+        <button type="submit">Filter</button>
+    </form>
+</section>
+
+<section class="card" style="margin-top:16px;">
     <table>
-        <tr><th>Order</th><th>Customer</th><th>Status</th><th>Open</th></tr>
-        {% for order in orders %}
+        <tr><th>ID</th><th>Order</th><th>Customer</th><th>Amount</th><th>Method</th><th>Status</th><th>Actions</th></tr>
+        {% for payment in payments %}
         <tr>
-            <td>#{{ order.id }}</td>
-            <td>{{ order.customer_id }}</td>
-            <td>{{ order.status }}</td>
-            <td><a class="muted-link" href="/payments/?order_id={{ order.id }}">View payment</a></td>
+            <td>{{ payment.id }}</td>
+            <td>#{{ payment.order_id }}</td>
+            <td>{{ payment.customer_id }}</td>
+            <td>${{ payment.amount }}</td>
+            <td>{{ payment.method }}</td>
+            <td><span class="pill {% if payment.status == 'CONFIRMED' or payment.status == 'COMPLETED' %}ok{% elif payment.status == 'CANCELLED' %}danger{% else %}warn{% endif %}">{{ payment.status }}</span></td>
+            <td>
+                <div class="actions">
+                    {% if payment.status == "RESERVED" or payment.status == "PENDING" %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="confirm">
+                        <input type="hidden" name="payment_id" value="{{ payment.id }}">
+                        <button type="submit">Confirm</button>
+                    </form>
+                    {% endif %}
+                    {% if payment.status == "CONFIRMED" %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="complete">
+                        <input type="hidden" name="payment_id" value="{{ payment.id }}">
+                        <button type="submit">Complete</button>
+                    </form>
+                    {% endif %}
+                    {% if payment.status != "COMPLETED" and payment.status != "CANCELLED" %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="cancel">
+                        <input type="hidden" name="payment_id" value="{{ payment.id }}">
+                        <button class="secondary" type="submit">Cancel</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </td>
         </tr>
-        {% empty %}
-        <tr><td colspan="4">No orders available.</td></tr>
         {% endfor %}
     </table>
 </section>
 {% endblock %}
+

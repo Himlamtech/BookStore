@@ -8,6 +8,7 @@ class Payment(models.Model):
         ("PENDING", "Pending"),
         ("RESERVED", "Reserved"),
         ("CONFIRMED", "Confirmed"),
+        ("COMPLETED", "Completed"),
         ("FAILED", "Failed"),
         ("CANCELLED", "Cancelled"),
     ]

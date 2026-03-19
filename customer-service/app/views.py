@@ -23,7 +23,6 @@ class CustomerListCreate(APIView):
         serializer = CustomerSerializer(data=request.data)
         if serializer.is_valid():
             customer = serializer.save()
-            # Auto-create cart for new customer
             try:
                 resp = requests.post(
                     f"{CART_SERVICE_URL}/carts/",
@@ -32,7 +31,11 @@ class CustomerListCreate(APIView):
                 )
                 resp.raise_for_status()
             except requests.RequestException:
-                pass  # Cart creation failure should not block customer creation
+                customer.delete()
+                return Response(
+                    {"error": "Unable to create cart for customer"},
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 

@@ -1,24 +1,23 @@
 {% extends "base.html" %}
-{% block title %}Staff{% endblock %}
+{% block title %}Manage Staff{% endblock %}
 {% block content %}
 <section class="hero">
     <h2>Staff Management</h2>
-    <p>Quản lý nhân sự vận hành book store.</p>
+    <p>Manager thêm, sửa hoặc xóa staff để hoàn thiện phần quản trị nhân sự trong demo.</p>
 </section>
-{% if error %}<p class="error">{{ error }}</p>{% endif %}
-<section class="stats" style="margin-bottom: 14px;">
-    <article class="stat"><p class="label">Total Staff</p><p class="value">{{ staff_count }}</p></article>
-</section>
-<section class="split" style="margin-bottom: 14px;">
+
+{% if error %}<div class="notice">{{ error }}</div>{% endif %}
+
+<section class="grid two">
     <article class="card">
         <h3>Create Staff</h3>
         <form method="post">
             {% csrf_token %}
             <input type="hidden" name="action" value="create">
-            <input name="name" placeholder="Name" required>
-            <input name="email" placeholder="Email" type="email" required>
-            <input name="role" placeholder="Role" required>
-            <button type="submit">Create</button>
+            <input name="name" placeholder="Staff name" required>
+            <input name="email" type="email" placeholder="staff@example.com" required>
+            <input name="role" placeholder="EDITOR / OPS / WAREHOUSE" value="EDITOR" required>
+            <button type="submit">Create Staff</button>
         </form>
     </article>
     <article class="card">
@@ -26,26 +25,34 @@
         <form method="post">
             {% csrf_token %}
             <input type="hidden" name="action" value="update">
-            <input name="staff_id" placeholder="Staff ID" type="number" required>
-            <input name="name" placeholder="New name" required>
-            <input name="email" placeholder="New email" type="email" required>
-            <input name="role" placeholder="New role" required>
-            <button type="submit">Update</button>
+            <input name="staff_id" type="number" placeholder="Staff ID" required>
+            <input name="name" placeholder="Staff name" required>
+            <input name="email" type="email" placeholder="staff@example.com" required>
+            <input name="role" placeholder="Role" required>
+            <button type="submit">Update Staff</button>
         </form>
-        <form method="post" style="grid-template-columns: 1fr auto;">
+        <form method="post">
             {% csrf_token %}
             <input type="hidden" name="action" value="delete">
-            <input name="staff_id" placeholder="Staff ID to delete" type="number" required>
-            <button type="submit">Delete</button>
+            <input name="staff_id" type="number" placeholder="Staff ID to delete" required>
+            <button class="secondary" type="submit">Delete Staff</button>
         </form>
     </article>
 </section>
-<table>
-    <tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Created</th></tr>
-    {% for member in staff_members %}
-    <tr><td>{{ member.id }}</td><td>{{ member.name }}</td><td>{{ member.email }}</td><td>{{ member.role }}</td><td>{{ member.created_at }}</td></tr>
-    {% empty %}
-    <tr><td colspan="5">No staff found.</td></tr>
-    {% endfor %}
-</table>
+
+<section class="card" style="margin-top:16px;">
+    <h3>Staff Directory</h3>
+    <table>
+        <tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th></tr>
+        {% for member in staff_members %}
+        <tr>
+            <td>{{ member.id }}</td>
+            <td>{{ member.name }}</td>
+            <td>{{ member.email }}</td>
+            <td>{{ member.role }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
 {% endblock %}
+

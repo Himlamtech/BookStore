@@ -9,6 +9,56 @@ from app.models import Review
 from app.serializers import ReviewSerializer
 
 ORDER_SERVICE_URL = os.environ.get("ORDER_SERVICE_URL", "http://order-service:8000")
+SHIP_SERVICE_URL = os.environ.get("SHIP_SERVICE_URL", "http://ship-service:8000")
+
+
+def _has_delivered_purchase(customer_id: int, book_id: int) -> tuple[bool, str | None]:
+    """Check whether a customer received the given book in a delivered order."""
+    try:
+        resp = requests.get(f"{ORDER_SERVICE_URL}/orders/", timeout=5)
+        resp.raise_for_status()
+    except requests.RequestException:
+        return False, "Order service unavailable"
+
+    for order in resp.json():
+        if int(order.get("customer_id", 0)) != customer_id:
+            continue
+
+        has_book = any(int(item.get("book_id", 0)) == book_id for item in order.get("items", []))
+        if not has_book:
+            continue
+
+        try:
+            shipment_resp = requests.get(
+                f"{SHIP_SERVICE_URL}/shipments/{int(order.get('id', 0))}/",
+                timeout=5,
+            )
+            shipment_resp.raise_for_status()
+        except requests.RequestException:
+            return False, "Shipment service unavailable"
+
+        shipments = shipment_resp.json()
+        if any(shipment.get("status") == "DELIVERED" for shipment in shipments):
+            return True, None
+
+    return False, None
+
+
+class ReviewList(APIView):
+    """List all reviews with optional filters."""
+
+    def get(self, request) -> Response:
+        reviews = Review.objects.all().order_by("-created_at")
+        customer_id = request.GET.get("customer_id", "").strip()
+        book_id = request.GET.get("book_id", "").strip()
+
+        if customer_id:
+            reviews = reviews.filter(customer_id=customer_id)
+        if book_id:
+            reviews = reviews.filter(book_id=book_id)
+
+        serializer = ReviewSerializer(reviews, many=True)
+        return Response(serializer.data)
 
 
 class ReviewCreate(APIView):
@@ -23,29 +73,18 @@ class ReviewCreate(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        try:
-            resp = requests.get(f"{ORDER_SERVICE_URL}/orders/", timeout=5)
-            resp.raise_for_status()
-        except requests.RequestException:
+        delivered, error = _has_delivered_purchase(int(customer_id), int(book_id))
+        if error is not None:
+            return Response({"error": error}, status=status.HTTP_502_BAD_GATEWAY)
+        if not delivered:
             return Response(
-                {"error": "Order service unavailable"},
-                status=status.HTTP_502_BAD_GATEWAY,
+                {"error": "Customer can only review books from delivered orders"},
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
-        purchased = False
-        for order in resp.json():
-            if int(order.get("customer_id", 0)) != int(customer_id):
-                continue
-            for item in order.get("items", []):
-                if int(item.get("book_id", 0)) == int(book_id):
-                    purchased = True
-                    break
-            if purchased:
-                break
-
-        if not purchased:
+        if Review.objects.filter(customer_id=customer_id, book_id=book_id).exists():
             return Response(
-                {"error": "Customer can only review books they have purchased"},
+                {"error": "Customer has already reviewed this book"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -75,7 +114,18 @@ class ReviewsByCustomer(APIView):
 
 
 class ReviewDelete(APIView):
-    """Delete a review."""
+    """Update or delete a review."""
+
+    def put(self, request, pk: int) -> Response:
+        try:
+            review = Review.objects.get(pk=pk)
+        except Review.DoesNotExist:
+            return Response({"error": "Review not found"}, status=status.HTTP_404_NOT_FOUND)
+        serializer = ReviewSerializer(review, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     def delete(self, request, pk: int) -> Response:
         try:

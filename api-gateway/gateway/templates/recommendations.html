@@ -3,53 +3,47 @@
 {% block content %}
 <section class="hero">
     <h2>Recommendations</h2>
-    <p>Gợi ý sách được lấy theo lịch sử mua và review. Trang này mặc định chọn customer đã seed sẵn để mở ra là có dữ liệu.</p>
+    <p>Gợi ý sách dựa trên lịch sử mua và rating hiện có để demo phần recommender-ai-service.</p>
 </section>
-{% if error %}<p class="error">{{ error }}</p>{% endif %}
 
-<section class="split" style="margin-bottom: 14px;">
+{% if error %}<div class="notice">{{ error }}</div>{% endif %}
+
+<section class="card">
+    <form method="get" class="inline-form">
+        <select name="customer_id">
+            {% for customer in customers %}
+            <option value="{{ customer.id }}" {% if active_customer and customer.id == active_customer.id %}selected{% endif %}>#{{ customer.id }} - {{ customer.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Load Recommendations</button>
+    </form>
+</section>
+
+<section class="grid two" style="margin-top:16px;">
     <article class="card">
-        <h3>Choose Customer</h3>
-        <form method="get" style="grid-template-columns: 1fr auto;">
-            <input name="customer_id" placeholder="Customer ID" type="number" value="{{ customer_id }}" required>
-            <button type="submit">Load</button>
-        </form>
-        {% if selected_customer %}
-        <p>Showing recommendations for <strong>{{ selected_customer.name }}</strong> (ID {{ selected_customer.id }})</p>
-        <p><a class="muted-link" href="/books/?customer_id={{ selected_customer.id }}">Browse as this customer</a></p>
+        <h3>Purchased Books</h3>
+        {% if purchased_books %}
+        <ul class="list">
+            {% for book in purchased_books %}
+            <li>{{ book.title }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty">Chưa có lịch sử mua hàng.</div>
         {% endif %}
     </article>
     <article class="card">
-        <h3>Already Purchased</h3>
+        <h3>Suggested Next Books</h3>
+        {% if recommended_books %}
         <ul class="list">
-            {% for book in purchased_books %}
-            <li>{{ book.title }} by {{ book.author }}</li>
-            {% empty %}
-            <li>No purchase history found for this customer.</li>
+            {% for book in recommended_books %}
+            <li><a class="link" href="/books/{{ book.id }}/?customer_id={{ active_customer.id|default:'' }}">{{ book.title }}</a> • ${{ book.price }}</li>
             {% endfor %}
         </ul>
+        {% else %}
+        <div class="empty">Chưa có recommendation.</div>
+        {% endif %}
     </article>
 </section>
-
-<table>
-    <tr><th>ID</th><th>Title</th><th>Author</th><th>Price</th><th>Stock</th><th>Action</th></tr>
-    {% for book in recommended_books %}
-    <tr>
-        <td>{{ book.id }}</td>
-        <td>{{ book.title }}</td>
-        <td>{{ book.author }}</td>
-        <td>{{ book.price }}</td>
-        <td>{{ book.stock }}</td>
-        <td>
-            {% if selected_customer %}
-            <a class="muted-link" href="/books/?customer_id={{ selected_customer.id }}">Open storefront</a>
-            {% else %}
-            -
-            {% endif %}
-        </td>
-    </tr>
-    {% empty %}
-    <tr><td colspan="6">No recommendation results yet.</td></tr>
-    {% endfor %}
-</table>
 {% endblock %}
+

@@ -2,48 +2,53 @@
 {% block title %}Managers{% endblock %}
 {% block content %}
 <section class="hero">
-    <h2>Manager Administration</h2>
-    <p>Quản trị manager/admin records của hệ thống.</p>
+    <h2>Manager Directory</h2>
+    <p>Danh sách manager phục vụ seed/demo và cho phép chỉnh sửa nhanh nếu cần.</p>
 </section>
-{% if error %}<p class="error">{{ error }}</p>{% endif %}
-<section class="stats" style="margin-bottom: 14px;">
-    <article class="stat"><p class="label">Total Managers</p><p class="value">{{ manager_count }}</p></article>
-</section>
-<section class="split" style="margin-bottom: 14px;">
+
+{% if error %}<div class="notice">{{ error }}</div>{% endif %}
+
+<section class="grid two">
     <article class="card">
         <h3>Create Manager</h3>
-        <form method="post" style="grid-template-columns: 1fr 1fr auto;">
+        <form method="post">
             {% csrf_token %}
             <input type="hidden" name="action" value="create">
-            <input name="name" placeholder="Name" required>
-            <input name="email" placeholder="Email" type="email" required>
-            <button type="submit">Create</button>
+            <input name="name" placeholder="Manager name" required>
+            <input name="email" type="email" placeholder="manager@example.com" required>
+            <button type="submit">Create Manager</button>
         </form>
     </article>
     <article class="card">
         <h3>Update or Delete</h3>
-        <form method="post" style="grid-template-columns: repeat(3, minmax(0, 1fr)) auto;">
+        <form method="post">
             {% csrf_token %}
             <input type="hidden" name="action" value="update">
-            <input name="manager_id" placeholder="Manager ID" type="number" required>
-            <input name="name" placeholder="New name" required>
-            <input name="email" placeholder="New email" type="email" required>
-            <button type="submit">Update</button>
+            <input name="manager_id" type="number" placeholder="Manager ID" required>
+            <input name="name" placeholder="Manager name" required>
+            <input name="email" type="email" placeholder="manager@example.com" required>
+            <button type="submit">Update Manager</button>
         </form>
-        <form method="post" style="grid-template-columns: 1fr auto;">
+        <form method="post">
             {% csrf_token %}
             <input type="hidden" name="action" value="delete">
-            <input name="manager_id" placeholder="Manager ID to delete" type="number" required>
-            <button type="submit">Delete</button>
+            <input name="manager_id" type="number" placeholder="Manager ID to delete" required>
+            <button class="secondary" type="submit">Delete Manager</button>
         </form>
     </article>
 </section>
-<table>
-    <tr><th>ID</th><th>Name</th><th>Email</th><th>Created</th></tr>
-    {% for manager in managers %}
-    <tr><td>{{ manager.id }}</td><td>{{ manager.name }}</td><td>{{ manager.email }}</td><td>{{ manager.created_at }}</td></tr>
-    {% empty %}
-    <tr><td colspan="4">No managers found.</td></tr>
-    {% endfor %}
-</table>
+
+<section class="card" style="margin-top:16px;">
+    <h3>Manager List</h3>
+    <table>
+        <tr><th>ID</th><th>Name</th><th>Email</th></tr>
+        {% for manager in managers %}
+        <tr>
+            <td>{{ manager.id }}</td>
+            <td>{{ manager.name }}</td>
+            <td>{{ manager.email }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
 {% endblock %}
