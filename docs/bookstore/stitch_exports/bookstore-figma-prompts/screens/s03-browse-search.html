@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&amp;family=Manrope:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container": "#f3ede4",
+                    "surface-variant": "#e7e2d9",
+                    "on-primary-container": "#ffbe9b",
+                    "outline": "#84746c",
+                    "tertiary-container": "#794d00",
+                    "primary": "#603318",
+                    "surface-tint": "#855234",
+                    "on-error": "#ffffff",
+                    "secondary-fixed": "#d7e4f2",
+                    "on-secondary-fixed": "#111d27",
+                    "primary-fixed": "#ffdbca",
+                    "surface-container-highest": "#e7e2d9",
+                    "inverse-surface": "#32302a",
+                    "surface-dim": "#dfd9d1",
+                    "on-primary-fixed": "#331200",
+                    "on-secondary-fixed-variant": "#3c4853",
+                    "error-container": "#ffdad6",
+                    "on-error-container": "#93000a",
+                    "background": "#fff9ef",
+                    "error": "#ba1a1a",
+                    "secondary-container": "#d7e4f2",
+                    "on-primary-fixed-variant": "#693b1f",
+                    "primary-container": "#7c4a2d",
+                    "outline-variant": "#d7c2b9",
+                    "on-surface-variant": "#52443d",
+                    "secondary": "#54606b",
+                    "surface": "#fff9ef",
+                    "on-tertiary-container": "#ffc16f",
+                    "secondary-fixed-dim": "#bbc8d6",
+                    "on-secondary-container": "#5a6672",
+                    "tertiary-fixed": "#ffddb6",
+                    "surface-bright": "#fff9ef",
+                    "on-background": "#1d1b16",
+                    "on-tertiary-fixed-variant": "#643f00",
+                    "surface-container-lowest": "#ffffff",
+                    "inverse-on-surface": "#f6f0e7",
+                    "tertiary-fixed-dim": "#fbba63",
+                    "surface-container-low": "#f9f3ea",
+                    "on-surface": "#1d1b16",
+                    "tertiary": "#5a3800",
+                    "inverse-primary": "#fbb793",
+                    "primary-fixed-dim": "#fbb793",
+                    "on-tertiary-fixed": "#2a1800",
+                    "on-secondary": "#ffffff",
+                    "surface-container-high": "#ede7df",
+                    "on-primary": "#ffffff",
+                    "on-tertiary": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Noto Serif"],
+                    "body": ["Manrope"],
+                    "label": ["Manrope"],
+                    "mono": ["IBM Plex Mono"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #fff9ef;
+            color: #1d1b16;
+            font-family: 'Manrope', sans-serif;
+        }
+        .serif-headline {
+            font-family: 'Noto Serif', serif;
+        }
+        .mono-data {
+            font-family: 'IBM Plex Mono', monospace;
+        }
+    </style>
+</head>
+<body class="bg-background selection:bg-primary-container selection:text-white">
+<!-- Top Navigation Bar -->
+<header class="bg-[#F9F3EA] dark:bg-stone-800 flex justify-between items-center w-full px-8 py-4 max-w-full mx-auto fixed top-0 z-50">
+<div class="flex items-center gap-12">
+<h1 class="text-2xl font-bold font-['Noto_Serif'] text-[#1F1A17] dark:text-[#F7F1E8]">Modern Curator Books</h1>
+<nav class="hidden md:flex items-center space-gap-8 gap-8 font-['Noto_Serif']">
+<a class="text-[#7C4A2D] dark:text-[#C58B39] font-bold border-b-2 border-[#7C4A2D] pb-1" href="#">Catalog</a>
+<a class="text-[#1F1A17] dark:text-[#D7C2B9] opacity-80 hover:text-[#7C4A2D] transition-colors duration-200" href="#">Collections</a>
+<a class="text-[#1F1A17] dark:text-[#D7C2B9] opacity-80 hover:text-[#7C4A2D] transition-colors duration-200" href="#">Authors</a>
+</nav>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-4 text-[#7C4A2D] dark:text-[#D7C2B9]">
+<button class="material-symbols-outlined hover:scale-110 transition-transform" data-icon="notifications">notifications</button>
+<button class="material-symbols-outlined hover:scale-110 transition-transform" data-icon="shopping_cart">shopping_cart</button>
+</div>
+<img alt="User profile" class="w-10 h-10 rounded-full border-2 border-primary-container object-cover" data-alt="Professional headshot of a person with a warm smile, soft natural lighting, blurred library bookshelf background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6pTkfWP3aibAIjbxJR5ur6LW6Hebs-nHkYeyXlhatxspT0in0aWYlkKGT7SJCO3u7E69hoNj3WKlpmC8DGS7N_3jQHQ2Hr72BpzJkbutYw9cQtWGoSdHEWDT1Jf9FF1Plm4w2iYnpICetOOM7QplR2PdJ0_wyuNwePUaGqNPrFyUoFVo-EiB05LxwQijJRfzw7S2x5yyAsDNwDTPzIHB2tXDkzCT2tQDnBEgx8tJfJ14IXd6aEG_2kuZnnb3Bo_x-iHj-OR-FT3TL"/>
+</div>
+</header>
+<main class="pt-24 pb-20 px-8 max-w-7xl mx-auto space-y-16">
+<!-- Search & Filter Area -->
+<section class="space-y-8">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
+<div class="flex-1 max-w-2xl space-y-4">
+<h2 class="serif-headline text-5xl font-bold tracking-tight text-on-background">Explore the Stacks.</h2>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline" data-icon="search">search</span>
+<input class="w-full bg-surface-container-low border-none border-b-2 border-outline-variant focus:border-primary focus:ring-0 py-4 pl-12 pr-4 text-lg font-body placeholder:text-outline/50 transition-all" placeholder="Search by title, author, or ISBN..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-xl font-body font-semibold hover:bg-primary-container transition-all active:scale-95 shadow-xl shadow-primary/10">
+<span class="material-symbols-outlined text-sm" data-icon="tune">tune</span>
+                        Filters
+                    </button>
+<div class="hidden lg:flex items-center bg-surface-container-high rounded-xl p-1">
+<button class="px-4 py-2 bg-surface-container-lowest rounded-lg shadow-sm text-primary font-bold transition-all">
+<span class="material-symbols-outlined" data-icon="grid_view">grid_view</span>
+</button>
+<button class="px-4 py-2 text-on-surface-variant opacity-60 hover:opacity-100 transition-all">
+<span class="material-symbols-outlined" data-icon="view_list">view_list</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Filter Chips Tray -->
+<div class="flex flex-wrap items-center gap-3">
+<span class="text-xs font-bold uppercase tracking-widest text-outline mr-2">Quick Filters:</span>
+<button class="px-4 py-1.5 rounded-full bg-primary-container text-white text-sm font-medium">Philosophy</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant text-sm font-medium hover:bg-surface-container-highest transition-colors">Hardcover</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant text-sm font-medium hover:bg-surface-container-highest transition-colors">Under $50</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant text-sm font-medium hover:bg-surface-container-highest transition-colors">In Stock</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant text-sm font-medium hover:bg-surface-container-highest transition-colors">Signed Editions</button>
+<button class="flex items-center gap-1 px-3 py-1 text-primary text-sm font-bold ml-2">
+<span class="material-symbols-outlined text-sm" data-icon="close">close</span>
+                    Clear All
+                </button>
+</div>
+</section>
+<!-- Editorial Highlight Banner (Staff Picks) -->
+<section class="relative overflow-hidden rounded-[2rem] bg-midnight-green text-white aspect-[21/9] md:aspect-[3/1] flex items-center">
+<div class="absolute inset-0 z-0">
+<img alt="Staff Picks Background" class="w-full h-full object-cover opacity-40" data-alt="Close up of vintage leather-bound books on a dark wooden shelf with warm ambient lighting and soft bokeh" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDHxSu1z04LsuS5y5AWqSOd22jkOg2UJvE26SMoz0Ai_LBb_pcWEh9iBtaWH9LhIRqra_iOght26FSKZN14ME8jjJ4M-XWNPGVBkBw3mEOkRj-7m1AinnRYwtVhZQtGGgVeYK1OFWVRtXv_OYfHnxmrMdA4qdz3J6a_quucZomcISAroOoTqhB_GGWftkm9vPZHoVWqHn_HXS69RUQQkqZT_KqcARnERaUIGpaNMVbh-OcN0BKWBE9gDQFiPbublzRWDAW5Z5CruRTX"/>
+<div class="absolute inset-0 bg-gradient-to-r from-[#143A36] via-[#143A36]/80 to-transparent"></div>
+</div>
+<div class="relative z-10 px-12 space-y-4 max-w-xl">
+<span class="text-amber-400 font-mono text-sm tracking-[0.2em] uppercase font-bold">Curated Selection</span>
+<h2 class="serif-headline text-5xl font-bold">The September Staff Picks</h2>
+<p class="font-body text-surface-container/80 text-lg">A deep dive into the revival of artisanal printing and the history of modern typography.</p>
+<button class="mt-4 px-8 py-4 bg-[#C58B39] text-[#1F1A17] font-bold rounded-xl hover:bg-amber-500 transition-all flex items-center gap-3 w-fit">
+                    Explore the Collection
+                    <span class="material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</section>
+<!-- Product Grid -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-16">
+<!-- Book Card 1 -->
+<article class="group space-y-6">
+<div class="relative aspect-[3/4] bg-surface-container-low rounded-lg overflow-hidden transition-transform duration-500 group-hover:-translate-y-2 group-hover:shadow-2xl group-hover:shadow-on-surface/5">
+<img alt="Book Cover" class="w-full h-full object-cover" data-alt="Elegant book cover with minimalist typography and abstract art on high-quality textured paper" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-olpWCyJEAx1CnVYOXGIgMXmMqF6MtoqibSlm7TS95SDURtzp00OgHlnvO_6hW1aycbw9TTGSVToDSvdnxBTFSHchewCZpyadB1Zp-NGQUGbWB2u_CtkEHmSAbBdqcqfJiPUKfSgLU5qedzzViWiDecGRRtMUO_Pn5Elq8X9NajqqhAEqZ0tnGvxClCkri6HbcCOBnqinCR4PlO7-W0TxdWZtFdB-keFDTVHuorqeaSR21NHYZM7ag7mdz8MtIu90HK32HuZwlory"/>
+<div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full shadow-sm">
+<span class="mono-data text-xs font-bold text-primary">NEW</span>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-start gap-4">
+<h3 class="serif-headline text-xl font-bold text-on-background leading-tight">The Art of the Archive</h3>
+<div class="flex items-center gap-1 text-amber-600">
+<span class="material-symbols-outlined text-sm" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="mono-data text-xs font-bold">4.9</span>
+</div>
+</div>
+<p class="text-on-surface-variant/80 font-body text-sm font-medium">By Elena Kostova</p>
+<div class="pt-4 flex items-center justify-between border-t border-outline-variant/20">
+<span class="mono-data text-lg font-bold text-on-background">$42.00</span>
+<span class="text-[10px] uppercase tracking-widest font-bold text-[#143A36] bg-[#143A36]/10 px-2 py-1 rounded">In Stock</span>
+</div>
+</div>
+</article>
+<!-- Book Card 2 -->
+<article class="group space-y-6">
+<div class="relative aspect-[3/4] bg-surface-container-low rounded-lg overflow-hidden transition-transform duration-500 group-hover:-translate-y-2 group-hover:shadow-2xl group-hover:shadow-on-surface/5">
+<img alt="Book Cover" class="w-full h-full object-cover" data-alt="Stack of vintage hardcover books with worn spines and gold leaf lettering" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxXhLlKMJOBh85Fr14-X9fHMc5Rrq5rWfUv64UTVAL7nojtIEz4B5mqHOuHcdbCjdBMxH5XKJsAU0Vtaz0XMJKky1u2Yt6qS17B3fbE_55CsZ1LBHkH0kU8nJ_O9iUaAbsbOLpJWFeLcco1Egzs9AptRt7MrCKZhD9Clptc_KBBFqAz_l1ktYUQvQDAYcwBlVAyxzqUq3IEqfaxT0ERAKSL0JL8hCRUV_OzO3CyhgVUHdSrS6Z5rLSeEHeganPRxRMsXyLfB-5PNEW"/>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-start gap-4">
+<h3 class="serif-headline text-xl font-bold text-on-background leading-tight">Paper &amp; Stone: A History</h3>
+<div class="flex items-center gap-1 text-amber-600">
+<span class="material-symbols-outlined text-sm" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="mono-data text-xs font-bold">4.7</span>
+</div>
+</div>
+<p class="text-on-surface-variant/80 font-body text-sm font-medium">By Julian Barnes</p>
+<div class="pt-4 flex items-center justify-between border-t border-outline-variant/20">
+<span class="mono-data text-lg font-bold text-on-background">$38.50</span>
+<span class="text-[10px] uppercase tracking-widest font-bold text-[#143A36] bg-[#143A36]/10 px-2 py-1 rounded">In Stock</span>
+</div>
+</div>
+</article>
+<!-- Book Card 3 -->
+<article class="group space-y-6">
+<div class="relative aspect-[3/4] bg-surface-container-low rounded-lg overflow-hidden transition-transform duration-500 group-hover:-translate-y-2 group-hover:shadow-2xl group-hover:shadow-on-surface/5">
+<img alt="Book Cover" class="w-full h-full object-cover" data-alt="Open book lying on a dark wooden table with natural morning light hitting the pages" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDt_qeYffSYSagK5wfacc5G3vdx5nWeIshKbm0ipW5XLwlnn9aDbemPCr7Gv3fTIC7VbD74MpJFBLZuyhUADcMOQjssdamuq0_H_NskAY_KEHJGw_km6StOl6NOLNCb40GqQHwJ7lBn9T2cVD63waM9FS26LBNONc0Ih4LrA7l68-U_V-w3cnV6lzoexFrnwDwf77y5enObM0t804ZqcY0jYUfvAbGOhK-17Mo-Jnk2XOc5gi4hoxBqTgEGD_gu1mZipEuajlcqo0Hg"/>
+<div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-6 text-center">
+<button class="bg-white text-primary px-6 py-2 rounded-xl font-bold shadow-lg">Quick View</button>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-start gap-4">
+<h3 class="serif-headline text-xl font-bold text-on-background leading-tight">Modernist Poetics</h3>
+<div class="flex items-center gap-1 text-amber-600">
+<span class="material-symbols-outlined text-sm" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="mono-data text-xs font-bold">5.0</span>
+</div>
+</div>
+<p class="text-on-surface-variant/80 font-body text-sm font-medium">By Sarah Waters</p>
+<div class="pt-4 flex items-center justify-between border-t border-outline-variant/20">
+<span class="mono-data text-lg font-bold text-on-background">$29.99</span>
+<span class="text-[10px] uppercase tracking-widest font-bold text-error bg-error-container px-2 py-1 rounded">Out of Stock</span>
+</div>
+</div>
+</article>
+<!-- Book Card 4 -->
+<article class="group space-y-6">
+<div class="relative aspect-[3/4] bg-surface-container-low rounded-lg overflow-hidden transition-transform duration-500 group-hover:-translate-y-2 group-hover:shadow-2xl group-hover:shadow-on-surface/5">
+<img alt="Book Cover" class="w-full h-full object-cover" data-alt="Book with colorful abstract cover art standing on edge against a neutral studio background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDlkgXjawaug02018JuRaYZq6q6m_yKVAsv5h6h2ukXNJ-aLkiVEg-KrAHcTbl8NXPw-bMtv25cMCq90fnz89QiZzsrOvob2imchwymFfWYxJKDbolinsGVbFu1wTF4Vid11NESgZkHmk1X_Bo7KnrzYhgyxD6Pp347VqYsNYsiKZF9dJ2-cmxwZyeZEiTWabc8eCtTHkQkhZb8obnLPn7WBhjeamkZCH_CtRsbmBBhfMCptaLYIfBu3VPsAD-ZWTiGk38TmJ6SktUx"/>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-start gap-4">
+<h3 class="serif-headline text-xl font-bold text-on-background leading-tight">Ink &amp; Irony</h3>
+<div class="flex items-center gap-1 text-amber-600">
+<span class="material-symbols-outlined text-sm" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="mono-data text-xs font-bold">4.2</span>
+</div>
+</div>
+<p class="text-on-surface-variant/80 font-body text-sm font-medium">By Thomas Pynchon</p>
+<div class="pt-4 flex items-center justify-between border-t border-outline-variant/20">
+<span class="mono-data text-lg font-bold text-on-background">$55.00</span>
+<span class="text-[10px] uppercase tracking-widest font-bold text-[#C58B39] bg-amber-50 px-2 py-1 rounded">Limited Ed.</span>
+</div>
+</div>
+</article>
+<!-- Book Card 5 -->
+<article class="group space-y-6">
+<div class="relative aspect-[3/4] bg-surface-container-low rounded-lg overflow-hidden transition-transform duration-500 group-hover:-translate-y-2 group-hover:shadow-2xl group-hover:shadow-on-surface/5">
+<img alt="Book Cover" class="w-full h-full object-cover" data-alt="A collection of hardcover books stacked artfully on a marble surface with soft side-lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXYbILGW1ef7xscAehF8id90LND3UtVR8A9xMXQLGCrcJFXaICv8TEVYU0cAKi2RVGKDYV6nYSqbi5weF5tP7-Oy5FH_bZ02lpKnWjGdXP2mD2oJlrQ7jzCbUteYPVhIa7sKHzWo1SyRiY6M0Nk-Hnb7XsCDOjUZfLZIspeSbcVJpcLOatT0LSkfqW8jzsEach0q_MkOQrRHpK7RKMyxxDXIusqTanjWBNIhnMnB3qoNEqmyEbM4aoF9v3YOICUaVDGdQkth7vx2s5"/>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-start gap-4">
+<h3 class="serif-headline text-xl font-bold text-on-background leading-tight">The Curated Home</h3>
+<div class="flex items-center gap-1 text-amber-600">
+<span class="material-symbols-outlined text-sm" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="mono-data text-xs font-bold">4.8</span>
+</div>
+</div>
+<p class="text-on-surface-variant/80 font-body text-sm font-medium">By Athena Calderone</p>
+<div class="pt-4 flex items-center justify-between border-t border-outline-variant/20">
+<span class="mono-data text-lg font-bold text-on-background">$60.00</span>
+<span class="text-[10px] uppercase tracking-widest font-bold text-[#143A36] bg-[#143A36]/10 px-2 py-1 rounded">In Stock</span>
+</div>
+</div>
+</article>
+<!-- Book Card 6 -->
+<article class="group space-y-6">
+<div class="relative aspect-[3/4] bg-surface-container-low rounded-lg overflow-hidden transition-transform duration-500 group-hover:-translate-y-2 group-hover:shadow-2xl group-hover:shadow-on-surface/5">
+<img alt="Book Cover" class="w-full h-full object-cover" data-alt="Single book resting on a cozy knitted blanket next to a window with golden hour light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYWvDJ7p8WeVzUYLfLrjCAEIsza5Cu39mLnhP0kSCriEnuHFEpIoOZfQN6KbR37F1iLOf9tqmFb5HRviFWEvbYaJhnfLZrNjU0EmO15xuAjhW-nekWYw0lN_7YWwcnUaQN1UlTOyPOSpfeXfG7fyKabBb5YOhbOXuyWq2oaJmj65fLvjFsK693Oh7bqy9mJP2EsXpOo5hnGtVKO1qpFumuMmk_NNB-ZG1WzWh7d7eDXngB2cTb3bJ1SnQtyNul8wCr-wxDqj07DKHL"/>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-start gap-4">
+<h3 class="serif-headline text-xl font-bold text-on-background leading-tight">Winter Memoirs</h3>
+<div class="flex items-center gap-1 text-amber-600">
+<span class="material-symbols-outlined text-sm" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="mono-data text-xs font-bold">4.5</span>
+</div>
+</div>
+<p class="text-on-surface-variant/80 font-body text-sm font-medium">By Kazuo Ishiguro</p>
+<div class="pt-4 flex items-center justify-between border-t border-outline-variant/20">
+<span class="mono-data text-lg font-bold text-on-background">$24.00</span>
+<span class="text-[10px] uppercase tracking-widest font-bold text-[#143A36] bg-[#143A36]/10 px-2 py-1 rounded">In Stock</span>
+</div>
+</div>
+</article>
+</section>
+<!-- Pagination -->
+<div class="flex items-center justify-center pt-12 border-t border-outline-variant/20">
+<nav class="flex items-center gap-2">
+<button class="p-2 text-outline hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="chevron_left">chevron_left</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg bg-primary text-white font-bold mono-data">1</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-surface-container-high transition-colors mono-data">2</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-surface-container-high transition-colors mono-data">3</button>
+<span class="px-2 text-outline">...</span>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-surface-container-high transition-colors mono-data">14</button>
+<button class="p-2 text-outline hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="chevron_right">chevron_right</span>
+</button>
+</nav>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-[#F7F1E8] dark:bg-stone-900 w-full py-12 px-8 border-t border-[#D7C2B9]/20">
+<div class="grid grid-cols-1 md:grid-cols-2 items-center gap-8 w-full">
+<div class="space-y-4">
+<h2 class="font-['Noto_Serif'] italic text-[#1F1A17] text-2xl">The Modern Curator Bookstore</h2>
+<p class="font-['Manrope'] text-xs uppercase tracking-widest text-[#1F1A17] dark:text-[#D7C2B9] opacity-60">
+                    © 2024 The Modern Curator Bookstore. All systems operational.
+                </p>
+</div>
+<div class="flex flex-wrap md:justify-end gap-x-8 gap-y-2">
+<a class="font-['Manrope'] text-xs uppercase tracking-widest text-[#1F1A17] dark:text-[#D7C2B9] opacity-60 hover:opacity-100 transition-opacity" href="#">Terms of Service</a>
+<a class="font-['Manrope'] text-xs uppercase tracking-widest text-[#1F1A17] dark:text-[#D7C2B9] opacity-60 hover:opacity-100 transition-opacity" href="#">Privacy Policy</a>
+<a class="font-['Manrope'] text-xs uppercase tracking-widest text-[#1F1A17] dark:text-[#D7C2B9] opacity-60 hover:opacity-100 transition-opacity" href="#">Service Health</a>
+</div>
+</div>
+</footer>
+</body></html>

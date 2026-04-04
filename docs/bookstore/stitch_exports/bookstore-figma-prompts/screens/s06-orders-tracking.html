@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>The Modern Ledger - Your Orders</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&amp;family=Manrope:wght@300;400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface": "#fff9ef",
+                    "on-background": "#1d1b16",
+                    "error": "#ba1a1a",
+                    "surface-dim": "#dfd9d1",
+                    "inverse-surface": "#32302a",
+                    "surface-container-lowest": "#ffffff",
+                    "surface-container": "#f3ede4",
+                    "secondary-fixed": "#d7e4f2",
+                    "on-tertiary-container": "#ffc16f",
+                    "surface-variant": "#e7e2d9",
+                    "inverse-primary": "#fbb793",
+                    "on-error": "#ffffff",
+                    "on-primary-container": "#ffbe9b",
+                    "primary-fixed-dim": "#fbb793",
+                    "tertiary": "#5a3800",
+                    "primary-fixed": "#ffdbca",
+                    "outline": "#84746c",
+                    "on-tertiary-fixed-variant": "#643f00",
+                    "error-container": "#ffdad6",
+                    "surface-container-highest": "#e7e2d9",
+                    "secondary-fixed-dim": "#bbc8d6",
+                    "on-primary": "#ffffff",
+                    "tertiary-fixed": "#ffddb6",
+                    "tertiary-fixed-dim": "#fbba63",
+                    "on-primary-fixed-variant": "#693b1f",
+                    "primary-container": "#7c4a2d",
+                    "on-secondary-fixed-variant": "#3c4853",
+                    "primary": "#603318",
+                    "on-secondary-fixed": "#111d27",
+                    "on-primary-fixed": "#331200",
+                    "background": "#fff9ef",
+                    "surface-container-low": "#f9f3ea",
+                    "on-secondary": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "tertiary-container": "#794d00",
+                    "on-tertiary": "#ffffff",
+                    "on-surface": "#1d1b16",
+                    "secondary-container": "#d7e4f2",
+                    "inverse-on-surface": "#f6f0e7",
+                    "on-secondary-container": "#5a6672",
+                    "surface-tint": "#855234",
+                    "on-tertiary-fixed": "#2a1800",
+                    "on-surface-variant": "#52443d",
+                    "outline-variant": "#d7c2b9",
+                    "surface-bright": "#fff9ef",
+                    "secondary": "#54606b",
+                    "surface-container-high": "#ede7df"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "1.0rem",
+                    "xl": "1.0rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Noto Serif"],
+                    "body": ["Manrope"],
+                    "label": ["Manrope"],
+                    "mono": ["IBM Plex Mono"]
+            }
+          },
+        }
+      }
+    </script>
+<style>
+        body { font-family: 'Manrope', sans-serif; background-color: #fff9ef; color: #1d1b16; }
+        .font-noto-serif { font-family: 'Noto Serif', serif; }
+        .font-manrope { font-family: 'Manrope', sans-serif; }
+        .font-mono { font-family: 'IBM Plex Mono', monospace; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-panel { background: rgba(255, 249, 239, 0.7); backdrop-filter: blur(24px); }
+    </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen">
+<!-- Top Navigation Bar -->
+<nav class="bg-[#F9F3EA] fixed top-0 w-full z-50 transition-colors duration-300">
+<div class="flex justify-between items-center px-12 py-6 max-w-[1920px] mx-auto">
+<div class="flex items-center gap-8">
+<span class="text-2xl font-bold font-noto-serif text-[#1F1A17]">The Modern Ledger</span>
+<div class="hidden md:flex items-center gap-6">
+<a class="text-[#1F1A17]/60 font-medium hover:text-[#7C4A2D] transition-colors font-manrope" href="#">Inventory</a>
+<a class="text-[#7C4A2D] font-bold border-b-2 border-[#7C4A2D] font-manrope" href="#">Orders</a>
+<a class="text-[#1F1A17]/60 font-medium hover:text-[#7C4A2D] transition-colors font-manrope" href="#">Analytics</a>
+<a class="text-[#1F1A17]/60 font-medium hover:text-[#7C4A2D] transition-colors font-manrope" href="#">Workflows</a>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-on-surface-variant scale-95 active:opacity-80 transition-all" data-icon="notifications">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant scale-95 active:opacity-80 transition-all" data-icon="settings">settings</button>
+</div>
+<div class="h-10 w-10 rounded-full bg-surface-container-high flex items-center justify-center overflow-hidden border border-outline-variant/20">
+<img class="w-full h-full object-cover" data-alt="Sophisticated curator profile portrait, soft natural lighting, elegant minimalist aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUlHZD31QnMY2DHheBZ5wWGPTs4Lu4BAxpBhFiK5nq4t0XdQA_rXKVL9ojy0-l466TEVJMQF670PQtOhpJR3bjmFFX8g2lxPiRhk02vpJ7AVunZEsLYBd75qbDdxvrWUtYJ1VJpTYBcDuS7vre3GqvVAvCxklm4QHU6I0BbI90JZICu7KILFtKcVHGnxM5hHnf03g7SiBzNVa05i83zV17H-R5-Z7PwTcoDPQC81Q1ut-A8LH7NSyG3rNn6eszhRuweYM6I4MwyIPk"/>
+</div>
+</div>
+</div>
+</nav>
+<main class="pt-32 pb-20 px-6 md:px-12 max-w-[1920px] mx-auto">
+<!-- Header & Filter Section -->
+<header class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-8">
+<div class="max-w-2xl">
+<h1 class="text-5xl font-noto-serif font-bold tracking-tight text-on-surface mb-4">The Curator's Orders</h1>
+<p class="text-lg text-on-surface-variant font-manrope">Review your literary acquisitions and track the journey of your next collection.</p>
+</div>
+<div class="flex items-center gap-3 bg-surface-container-low p-1.5 rounded-xl border border-outline-variant/10">
+<button class="px-6 py-2 rounded-lg text-sm font-bold bg-primary text-surface-container-lowest shadow-sm transition-all">All Orders</button>
+<button class="px-6 py-2 rounded-lg text-sm font-semibold text-on-surface-variant hover:bg-surface-container-high transition-colors">Pending</button>
+<button class="px-6 py-2 rounded-lg text-sm font-semibold text-on-surface-variant hover:bg-surface-container-high transition-colors">Shipped</button>
+<button class="px-6 py-2 rounded-lg text-sm font-semibold text-on-surface-variant hover:bg-surface-container-high transition-colors">Delivered</button>
+</div>
+</header>
+<!-- Main Layout: Bento Grid Style -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Order List (Left Column) -->
+<section class="lg:col-span-4 space-y-6">
+<h2 class="font-manrope uppercase tracking-widest text-[10px] font-bold text-on-surface-variant px-2">Recent Acquisitions</h2>
+<!-- Order Card Active -->
+<div class="p-6 bg-surface-container-lowest rounded-xl border-2 border-primary shadow-sm relative group cursor-pointer">
+<div class="flex justify-between items-start mb-4">
+<div>
+<p class="font-mono text-xs text-primary mb-1">#ORD-2024-8841</p>
+<h3 class="font-noto-serif text-xl font-bold">The Aesthetics of Solitude</h3>
+</div>
+<span class="px-3 py-1 bg-amber-100 text-[#7C4A2D] text-[10px] font-bold uppercase tracking-wider rounded-full">Shipped</span>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant mb-6">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm" data-icon="calendar_today">calendar_today</span>
+<span class="text-xs font-manrope">Oct 12, 2024</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm" data-icon="payments">payments</span>
+<span class="text-xs font-mono font-bold">$124.50</span>
+</div>
+</div>
+<div class="flex -space-x-2 overflow-hidden">
+<img class="inline-block h-8 w-8 rounded-full ring-2 ring-surface-container-lowest object-cover" data-alt="Minimalist book cover featuring soft beige tones and elegant typography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD1l3zNUm5ZNsFmChxW2zYKwgLkgplygyKgBaS057uyF4cuXzGGNcXlYx7pszKbwdtzEkWjw7BED5mdBuES-gfgJ1IGREdnzDaOuUAG2zofPQixk7QzIxeikpEp2nGrjvhJPwbBl8eiVluAw0VMbTOBvBIs-5_i8mD-2CYfbVFspbRPJYefKQ8uVpzT4ffCEYVAhozkMrWp5HAmCyNYbeNd32Cu2xfVuK1N_rbIYPSPcusZuVH0WFBTOMFZIzr68JtBuAXiEdB8dx_x"/>
+<img class="inline-block h-8 w-8 rounded-full ring-2 ring-surface-container-lowest object-cover" data-alt="Artistic book spine with gold foil accents on dark walnut leather" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBl8Hod325a-7BDX4ffSGtGLAZLIPqu4j_wSFtVNlRxY5YFn_c5fyXsSg0TesI-ApDThRmOIm65jgLBjAwExIQ-Gr5rijJEaClppu7KRGnFDbQ-Ue3vC7khlC4zkC30gQlReCcGUbgap4lhk6vGKRRf0E_0kbP-DAqjo3uDqsHiHLw_W8obsDjuOzE3jMnWUBb9JhV07k3z2vwE-WKisoQhyH8FOQqqfZr4MjbMBG4TJkWeFXjLeWmIxNhIFF7Y4ANwzvahcZP-4PDQ"/>
+<div class="flex items-center justify-center h-8 w-8 rounded-full ring-2 ring-surface-container-lowest bg-surface-container text-[10px] font-bold">+1</div>
+</div>
+</div>
+<!-- Order Card Inactive -->
+<div class="p-6 bg-surface-container-low rounded-xl border border-transparent hover:border-outline-variant/30 hover:bg-surface-container-lowest transition-all group cursor-pointer">
+<div class="flex justify-between items-start mb-4">
+<div>
+<p class="font-mono text-xs text-on-surface-variant/60 mb-1">#ORD-2024-7712</p>
+<h3 class="font-noto-serif text-xl font-bold opacity-80">Chronicles of the Loom</h3>
+</div>
+<span class="px-3 py-1 bg-surface-container-highest text-on-surface-variant text-[10px] font-bold uppercase tracking-wider rounded-full">Delivered</span>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant/60 mb-6">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm" data-icon="calendar_today">calendar_today</span>
+<span class="text-xs font-manrope">Sep 28, 2024</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm" data-icon="payments">payments</span>
+<span class="text-xs font-mono font-bold">$89.00</span>
+</div>
+</div>
+<div class="flex -space-x-2 overflow-hidden opacity-60">
+<img class="inline-block h-8 w-8 rounded-full ring-2 ring-surface-container-low object-cover" data-alt="Vintage book with worn paper edges and delicate botanical illustrations" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDpmPavk9y_xlE2lbETamzrXpAqGOtnO_WWzVrg6mKzt64PXAohEMD6I4gpTcxPvLbt409JdJOBD6v1Sxn0yECash0hVsQJ1anvhT_Ys-bL9QGnxp-BEbTXQz2cagpOmKRVymWoBVTKfQ7E6wUzc_aMlXaYsBrOsD7tDWLIdU2Tb3KL_YPs8oTfvSji3wzaRbDQY8pTP2W8tFzdQqs8YhlRbLQrBTyd88PYcFpf-fzWXqm5Ygjhhb9mx5PgFSYVIK4-e_wScsMWz4lp"/>
+</div>
+</div>
+<!-- Order Card Inactive -->
+<div class="p-6 bg-surface-container-low rounded-xl border border-transparent hover:border-outline-variant/30 hover:bg-surface-container-lowest transition-all group cursor-pointer">
+<div class="flex justify-between items-start mb-4">
+<div>
+<p class="font-mono text-xs text-on-surface-variant/60 mb-1">#ORD-2024-6501</p>
+<h3 class="font-noto-serif text-xl font-bold opacity-80">The Midnight Archive</h3>
+</div>
+<span class="px-3 py-1 bg-surface-container-highest text-on-surface-variant text-[10px] font-bold uppercase tracking-wider rounded-full">Delivered</span>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant/60">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm" data-icon="calendar_today">calendar_today</span>
+<span class="text-xs font-manrope">Sep 04, 2024</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm" data-icon="payments">payments</span>
+<span class="text-xs font-mono font-bold">$210.15</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Order Detail (Right Column) -->
+<section class="lg:col-span-8 bg-surface-container-low rounded-2xl overflow-hidden shadow-sm border border-outline-variant/10">
+<!-- Detail Header -->
+<div class="p-8 md:p-12 bg-surface-container-lowest">
+<div class="flex flex-col md:flex-row justify-between items-start gap-6 mb-10">
+<div>
+<nav class="flex items-center gap-2 text-primary font-manrope font-bold text-xs uppercase tracking-widest mb-4">
+<span>Orders</span>
+<span class="material-symbols-outlined text-sm" data-icon="chevron_right">chevron_right</span>
+<span class="text-on-surface-variant">Detail</span>
+</nav>
+<h2 class="text-4xl font-noto-serif font-bold text-on-surface">Order #ORD-2024-8841</h2>
+<p class="text-on-surface-variant font-manrope mt-2">Placed on October 12, 2024 at 10:45 AM</p>
+</div>
+<div class="flex gap-4">
+<button class="px-6 py-3 rounded-xl border border-outline-variant text-on-surface font-semibold flex items-center gap-2 hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="download">download</span> Invoice
+                            </button>
+<button class="px-8 py-3 rounded-xl bg-primary text-surface-container-lowest font-bold flex items-center gap-2 shadow-lg shadow-primary/20 hover:bg-primary-container transition-all">
+<span class="material-symbols-outlined text-sm" data-icon="local_shipping">local_shipping</span> Track Live
+                            </button>
+</div>
+</div>
+<!-- Tracking Timeline -->
+<div class="relative py-12 px-4">
+<!-- Connecting Line Background -->
+<div class="absolute left-1/2 top-12 bottom-12 w-0.5 bg-surface-container-highest -translate-x-1/2 hidden md:block"></div>
+<div class="grid grid-cols-1 md:grid-cols-6 gap-4 relative z-10">
+<!-- Step 1: Placed -->
+<div class="flex flex-col items-center text-center">
+<div class="w-12 h-12 rounded-full bg-primary text-surface-container-lowest flex items-center justify-center mb-4 ring-8 ring-primary/10">
+<span class="material-symbols-outlined text-lg" data-icon="inventory_2" data-weight="fill">inventory_2</span>
+</div>
+<h4 class="text-xs font-bold font-manrope uppercase tracking-tighter text-on-surface">Placed</h4>
+<p class="text-[10px] text-on-surface-variant mt-1">Oct 12, 10:45</p>
+</div>
+<!-- Step 2: Payment Reserved -->
+<div class="flex flex-col items-center text-center">
+<div class="w-12 h-12 rounded-full bg-primary text-surface-container-lowest flex items-center justify-center mb-4 ring-8 ring-primary/10">
+<span class="material-symbols-outlined text-lg" data-icon="account_balance_wallet" data-weight="fill">account_balance_wallet</span>
+</div>
+<h4 class="text-xs font-bold font-manrope uppercase tracking-tighter text-on-surface">Reserved</h4>
+<p class="text-[10px] text-on-surface-variant mt-1">Oct 12, 11:02</p>
+</div>
+<!-- Step 3: Payment Confirmed -->
+<div class="flex flex-col items-center text-center">
+<div class="w-12 h-12 rounded-full bg-primary text-surface-container-lowest flex items-center justify-center mb-4 ring-8 ring-primary/10">
+<span class="material-symbols-outlined text-lg" data-icon="verified" data-weight="fill">verified</span>
+</div>
+<h4 class="text-xs font-bold font-manrope uppercase tracking-tighter text-on-surface">Confirmed</h4>
+<p class="text-[10px] text-on-surface-variant mt-1">Oct 12, 14:30</p>
+</div>
+<!-- Step 4: Shipment Processing -->
+<div class="flex flex-col items-center text-center">
+<div class="w-12 h-12 rounded-full bg-primary text-surface-container-lowest flex items-center justify-center mb-4 ring-8 ring-primary/10">
+<span class="material-symbols-outlined text-lg" data-icon="package_2" data-weight="fill">package_2</span>
+</div>
+<h4 class="text-xs font-bold font-manrope uppercase tracking-tighter text-on-surface">Processing</h4>
+<p class="text-[10px] text-on-surface-variant mt-1">Oct 13, 09:15</p>
+</div>
+<!-- Step 5: Shipped -->
+<div class="flex flex-col items-center text-center">
+<div class="w-12 h-12 rounded-full bg-amber-500 text-surface-container-lowest flex items-center justify-center mb-4 ring-8 ring-amber-500/10">
+<span class="material-symbols-outlined text-lg" data-icon="local_shipping" data-weight="fill">local_shipping</span>
+</div>
+<h4 class="text-xs font-bold font-manrope uppercase tracking-tighter text-on-surface">Shipped</h4>
+<p class="text-[10px] text-amber-600 mt-1">Oct 14, 16:40</p>
+</div>
+<!-- Step 6: Delivered -->
+<div class="flex flex-col items-center text-center opacity-30">
+<div class="w-12 h-12 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-lg" data-icon="home">home</span>
+</div>
+<h4 class="text-xs font-bold font-manrope uppercase tracking-tighter text-on-surface">Delivered</h4>
+<p class="text-[10px] text-on-surface-variant mt-1">Est: Oct 16</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Items & Summary Bento Layout -->
+<div class="p-8 md:p-12 grid grid-cols-1 md:grid-cols-2 gap-8">
+<!-- Items Section -->
+<div class="space-y-6">
+<h3 class="font-noto-serif text-2xl font-bold mb-6">Ordered Items</h3>
+<div class="flex items-center gap-6 p-4 bg-surface-container-lowest rounded-xl border border-outline-variant/10">
+<img class="w-20 h-24 object-cover rounded-lg" data-alt="Minimalist book cover with cream paper and thin serif typography, cinematic lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAG9WOqx1Y4bO5kHOqb6wMw8V7CWu2qblMTGAqEc5SiXoaRjtcEjV262AUzJUk0tqfNWHlKhMys3J6cPHB57Dz3gDqq4TCNhS6n7yhWNLkHDWYmsMrghmqIZiZomUjrskbUt5KsknLvJOEgh0Gk_x6q9o6VwTeYoA66uWw3___49XZIaltd0Qce0XR6KA-sxECrGoLha9u0CX7z0yq2PGvOuxVCk8sPqZh7sw-pJ9FeOXEXu5PzEzf25b6cmIU02m1g7pwwMEe6CkTY"/>
+<div class="flex-1">
+<h4 class="font-manrope font-bold text-on-surface">The Aesthetics of Solitude</h4>
+<p class="text-sm text-on-surface-variant">Hardcover, Collector's Edition</p>
+<div class="flex justify-between items-center mt-3">
+<span class="text-xs font-mono font-bold text-primary">QTY: 1</span>
+<span class="text-sm font-mono font-bold">$74.50</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-6 p-4 bg-surface-container-lowest rounded-xl border border-outline-variant/10">
+<img class="w-20 h-24 object-cover rounded-lg" data-alt="Dark leather book spine with gold engraving and intricate detailing" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC-3pmooyMdr8Tr6GkfvUmTgWka2PKYCXKfQvwVGEJHuwuEanv0DX1I-mLi0dZxveE-taYD1jnLUox3kEenmvB9ew7m9LidRdoPENwY706n8zTcxvqLmycGh1fxnivSf9VjC30t0zhDui7TvV-PX608IYN4LFDkfJsyebfSFv44tdKZ8ijWhDcj678sYQUycXcxRc5U5YwhxLaCLDGR09QBB2bNN32Xv4sb7xZwaFb0Wor5o3-fsW65smEtyIKg9hqlg_TmrUmZjWUs"/>
+<div class="flex-1">
+<h4 class="font-manrope font-bold text-on-surface">Walnut &amp; Ink Anthology</h4>
+<p class="text-sm text-on-surface-variant">Linen Wrap, Series 04</p>
+<div class="flex justify-between items-center mt-3">
+<span class="text-xs font-mono font-bold text-primary">QTY: 1</span>
+<span class="text-sm font-mono font-bold">$50.00</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Address & Total Section -->
+<div class="space-y-8">
+<div class="bg-primary text-surface-container-lowest p-8 rounded-2xl">
+<h3 class="font-manrope uppercase tracking-widest text-[10px] font-bold opacity-80 mb-6">Shipping Destination</h3>
+<p class="font-noto-serif text-xl font-bold mb-2">Elias Thorne</p>
+<address class="not-italic text-sm opacity-80 leading-relaxed font-manrope">
+                                742 Curated Lane, Archive District<br/>
+                                Floor 4, Suite 12-B<br/>
+                                Edinburgh, EH1 1RE<br/>
+                                United Kingdom
+                            </address>
+</div>
+<div class="p-8 bg-surface-container-highest/30 rounded-2xl space-y-4">
+<div class="flex justify-between text-sm font-manrope">
+<span class="text-on-surface-variant">Subtotal</span>
+<span class="font-mono text-on-surface">$124.50</span>
+</div>
+<div class="flex justify-between text-sm font-manrope">
+<span class="text-on-surface-variant">Shipping (Express)</span>
+<span class="font-mono text-on-surface text-green-600">FREE</span>
+</div>
+<div class="flex justify-between text-sm font-manrope">
+<span class="text-on-surface-variant">Taxes</span>
+<span class="font-mono text-on-surface">$0.00</span>
+</div>
+<div class="pt-4 border-t border-outline-variant/20 flex justify-between items-center">
+<span class="font-manrope font-bold text-lg uppercase tracking-tight">Total</span>
+<span class="font-mono font-bold text-2xl text-primary">$124.50</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Floating Back to Top / Help Action (Contextual) -->
+<div class="fixed bottom-8 right-8 flex flex-col gap-4">
+<button class="w-14 h-14 rounded-full bg-surface-container-lowest border border-outline-variant/30 flex items-center justify-center shadow-2xl text-primary hover:scale-105 transition-transform">
+<span class="material-symbols-outlined" data-icon="help_center">help_center</span>
+</button>
+</div>
+</body></html>

@@ -1,83 +1,232 @@
-import os
-from collections import defaultdict
+from __future__ import annotations
+
+from typing import Any
 
 import requests
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-ORDER_SERVICE_URL = os.environ.get("ORDER_SERVICE_URL", "http://order-service:8000")
-COMMENT_RATE_SERVICE_URL = os.environ.get(
-    "COMMENT_RATE_SERVICE_URL", "http://comment-rate-service:8000"
-)
-BOOK_SERVICE_URL = os.environ.get("BOOK_SERVICE_URL", "http://book-service:8000")
+from app.config import AUTH_SERVICE_URL, INTERNAL_SERVICE_TOKEN
+from app.models import RecommendationCache
+from app.rag_service import answer_catalog_question, ensure_index_ready, reindex_catalog
+from app.recommendation_service import explain_recommendation, generate_recommendations
+
+
+def _is_internal_request(request) -> bool:
+    """Return whether the request belongs to the trusted system actor."""
+    token = request.headers.get("X-Internal-Token", "").strip()
+    return bool(INTERNAL_SERVICE_TOKEN) and token == INTERNAL_SERVICE_TOKEN
+
+
+def _service_headers() -> dict[str, str]:
+    """Return headers for internal service-to-service calls."""
+    if not INTERNAL_SERVICE_TOKEN:
+        return {}
+    return {"X-Internal-Token": INTERNAL_SERVICE_TOKEN}
+
+
+def _current_account(request) -> tuple[dict[str, Any] | None, Response | None]:
+    """Resolve the current actor from auth-service or the internal token."""
+    if _is_internal_request(request):
+        return {"role": "SYSTEM", "permissions": ["*"]}, None
+
+    authorization = request.headers.get("Authorization", "").strip()
+    if not authorization:
+        return None, Response(
+            {"error": "Authentication required"},
+            status=status.HTTP_401_UNAUTHORIZED,
+        )
+
+    try:
+        response = requests.get(
+            f"{AUTH_SERVICE_URL}/auth/me/",
+            headers={"Authorization": authorization},
+            timeout=5,
+        )
+        if response.status_code == status.HTTP_401_UNAUTHORIZED:
+            return None, Response(
+                {"error": "Invalid or expired token"},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+        response.raise_for_status()
+        payload = response.json()
+    except requests.RequestException:
+        return None, Response(
+            {"error": "Auth service unavailable"},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
+    except ValueError:
+        return None, Response(
+            {"error": "Auth service returned invalid payload"},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
+
+    if not isinstance(payload, dict):
+        return None, Response(
+            {"error": "Auth service returned invalid payload"},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
+    return payload, None
+
+
+def _has_permission(account: dict[str, Any], permission: str) -> bool:
+    """Return whether the resolved account has the requested permission."""
+    permissions = account.get("permissions", [])
+    return "*" in permissions or permission in permissions
+
+
+def _account_profile_id(account: dict[str, Any]) -> int | None:
+    """Return the customer profile id from the auth payload when present."""
+    profile_id = account.get("profile_id")
+    if isinstance(profile_id, int):
+        return profile_id
+    return None
 
 
 class Recommendations(APIView):
-    """Get book recommendations for a customer.
-
-    Algorithm (MVP):
-    1. Fetch all books the customer has ordered.
-    2. Fetch all reviews, compute average rating per book.
-    3. Return top-rated books the customer has NOT purchased.
-    """
+    """Get AI-based book recommendations for a customer."""
 
     def get(self, request, customer_id: int) -> Response:
-        # Get customer's purchased book IDs
-        purchased_book_ids: set[int] = set()
-        try:
-            resp = requests.get(f"{ORDER_SERVICE_URL}/orders/", timeout=5)
-            resp.raise_for_status()
-            for order in resp.json():
-                if order.get("customer_id") == customer_id:
-                    for item in order.get("items", []):
-                        purchased_book_ids.add(item["book_id"])
-        except requests.RequestException:
-            pass  # If order-service is down, recommend without purchase filter
-
-        # Get all books
-        all_books: list[dict] = []
-        try:
-            resp = requests.get(f"{BOOK_SERVICE_URL}/books/", timeout=5)
-            resp.raise_for_status()
-            all_books = resp.json()
-        except requests.RequestException:
+        account, error = _current_account(request)
+        if error is not None:
+            return error
+        if account is None:
             return Response(
-                {"error": "Book service unavailable"},
-                status=status.HTTP_502_BAD_GATEWAY,
+                {"error": "Authentication required"},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+        if (
+            not _is_internal_request(request)
+            and account.get("role") == "CUSTOMER"
+            and _account_profile_id(account) != customer_id
+        ):
+            return Response(
+                {"error": "Forbidden"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        if not _is_internal_request(request) and account.get("role") != "CUSTOMER":
+            if not _has_permission(account, "view_customers"):
+                return Response(
+                    {"error": "Forbidden"},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+
+        payload = generate_recommendations(customer_id)
+        return Response(payload)
+
+
+class RecommendationExplain(APIView):
+    """Explain why a book was recommended to a customer."""
+
+    def post(self, request) -> Response:
+        account, error = _current_account(request)
+        if error is not None:
+            return error
+        if account is None:
+            return Response(
+                {"error": "Authentication required"},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+        customer_id = int(request.data.get("customer_id", 0))
+        book_id = int(request.data.get("book_id", 0))
+        if customer_id <= 0 or book_id <= 0:
+            return Response(
+                {"error": "customer_id and book_id are required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if (
+            not _is_internal_request(request)
+            and account.get("role") == "CUSTOMER"
+            and _account_profile_id(account) != customer_id
+        ):
+            return Response(
+                {"error": "Forbidden"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        if not _is_internal_request(request) and account.get("role") != "CUSTOMER":
+            if not _has_permission(account, "view_customers"):
+                return Response(
+                    {"error": "Forbidden"},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+        return Response(explain_recommendation(customer_id, book_id))
+
+
+class RagQuery(APIView):
+    """Answer a natural-language bookstore question with RAG."""
+
+    def post(self, request) -> Response:
+        question = str(request.data.get("question", "")).strip()
+        if not question:
+            return Response(
+                {"error": "question is required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        customer_id_raw = request.data.get("customer_id")
+        customer_id = int(customer_id_raw) if str(customer_id_raw or "").isdigit() else None
+        book_id_raw = request.data.get("book_id")
+        book_id = int(book_id_raw) if str(book_id_raw or "").isdigit() else None
+
+        account: dict[str, Any] | None = None
+        authorization = request.headers.get("Authorization", "").strip()
+        if _is_internal_request(request) or authorization:
+            account, error = _current_account(request)
+            if error is not None:
+                return error
+        elif customer_id is not None:
+            return Response(
+                {"error": "Authentication required"},
+                status=status.HTTP_401_UNAUTHORIZED,
             )
 
-        # Get average ratings
-        ratings: dict[int, list[int]] = defaultdict(list)
-        try:
-            for book in all_books:
-                book_id = book["id"]
-                resp = requests.get(
-                    f"{COMMENT_RATE_SERVICE_URL}/reviews/book/{book_id}/",
-                    timeout=5,
+        if account is not None and customer_id is not None:
+            if (
+                not _is_internal_request(request)
+                and account.get("role") == "CUSTOMER"
+                and _account_profile_id(account) != customer_id
+            ):
+                return Response(
+                    {"error": "Forbidden"},
+                    status=status.HTTP_403_FORBIDDEN,
                 )
-                if resp.status_code == 200:
-                    for review in resp.json():
-                        ratings[book_id].append(review["rating"])
-        except requests.RequestException:
-            pass
 
-        # Compute average and sort
-        book_scores: list[tuple[int, float]] = []
-        for book in all_books:
-            bid = book["id"]
-            if bid not in purchased_book_ids:
-                avg = (
-                    sum(ratings[bid]) / len(ratings[bid])
-                    if ratings.get(bid)
-                    else 0.0
+        payload = answer_catalog_question(
+            question=question,
+            customer_id=customer_id,
+            book_id=book_id,
+        )
+        return Response(payload)
+
+
+class RagReindex(APIView):
+    """Rebuild the RAG index from live service data."""
+
+    def post(self, request) -> Response:
+        if not _is_internal_request(request):
+            account, error = _current_account(request)
+            if error is not None:
+                return error
+            if account is None or not _has_permission(account, "manage_books"):
+                return Response(
+                    {"error": "Forbidden"},
+                    status=status.HTTP_403_FORBIDDEN,
                 )
-                book_scores.append((bid, avg))
+        payload = reindex_catalog()
+        status_code = status.HTTP_200_OK if payload.get("ok") else status.HTTP_502_BAD_GATEWAY
+        return Response(payload, status=status_code)
 
-        book_scores.sort(key=lambda x: x[1], reverse=True)
-        recommended_ids = [bid for bid, _ in book_scores[:10]]
 
-        return Response({
-            "customer_id": customer_id,
-            "recommended_book_ids": recommended_ids,
-        })
+class RagStatus(APIView):
+    """Report AI cache status for observability and frontend health checks."""
+
+    def get(self, request) -> Response:
+        ensure_index_ready()
+        cache_count = RecommendationCache.objects.count()
+        return Response(
+            {
+                "ok": True,
+                "vector_index_ready": True,
+                "recommendation_cache_count": cache_count,
+            }
+        )

@@ -1,0 +1,60 @@
+services:
+  customer-service:
+    depends_on: []
+    environment:
+      DATABASE_URL: ""
+
+  book-service:
+    depends_on: []
+    environment:
+      DATABASE_URL: ""
+
+  cart-service:
+    depends_on: []
+    environment:
+      DATABASE_URL: ""
+
+  order-service:
+    depends_on: []
+    environment:
+      DATABASE_URL: ""
+
+  pay-service:
+    depends_on: []
+    environment:
+      DATABASE_URL: ""
+
+  ship-service:
+    depends_on: []
+    environment:
+      DATABASE_URL: ""
+
+  comment-rate-service:
+    depends_on: []
+    environment:
+      DATABASE_URL: ""
+
+  recommender-ai-service:
+    depends_on: []
+    environment:
+      DATABASE_URL: ""
+
+  staff-service:
+    depends_on: []
+    environment:
+      DATABASE_URL: ""
+
+  manager-service:
+    depends_on: []
+    environment:
+      DATABASE_URL: ""
+
+  catalog-service:
+    depends_on: []
+    environment:
+      DATABASE_URL: ""
+
+  auth-service:
+    depends_on: []
+    environment:
+      DATABASE_URL: ""

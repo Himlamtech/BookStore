@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&amp;family=Manrope:wght@400;500;700;800&amp;family=IBM+Plex+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container": "#f3ede4",
+                        "surface-variant": "#e7e2d9",
+                        "on-primary-container": "#ffbe9b",
+                        "outline": "#84746c",
+                        "tertiary-container": "#794d00",
+                        "primary": "#603318",
+                        "surface-tint": "#855234",
+                        "on-error": "#ffffff",
+                        "secondary-fixed": "#d7e4f2",
+                        "on-secondary-fixed": "#111d27",
+                        "primary-fixed": "#ffdbca",
+                        "surface-container-highest": "#e7e2d9",
+                        "inverse-surface": "#32302a",
+                        "surface-dim": "#dfd9d1",
+                        "on-primary-fixed": "#331200",
+                        "on-secondary-fixed-variant": "#3c4853",
+                        "error-container": "#ffdad6",
+                        "on-error-container": "#93000a",
+                        "background": "#fff9ef",
+                        "error": "#ba1a1a",
+                        "secondary-container": "#d7e4f2",
+                        "on-primary-fixed-variant": "#693b1f",
+                        "primary-container": "#7c4a2d",
+                        "outline-variant": "#d7c2b9",
+                        "on-surface-variant": "#52443d",
+                        "secondary": "#54606b",
+                        "surface": "#fff9ef",
+                        "on-tertiary-container": "#ffc16f",
+                        "secondary-fixed-dim": "#bbc8d6",
+                        "on-secondary-container": "#5a6672",
+                        "tertiary-fixed": "#ffddb6",
+                        "surface-bright": "#fff9ef",
+                        "on-background": "#1d1b16",
+                        "on-tertiary-fixed-variant": "#643f00",
+                        "surface-container-lowest": "#ffffff",
+                        "inverse-on-surface": "#f6f0e7",
+                        "tertiary-fixed-dim": "#fbba63",
+                        "surface-container-low": "#f9f3ea",
+                        "on-surface": "#1d1b16",
+                        "tertiary": "#5a3800",
+                        "inverse-primary": "#fbb793",
+                        "primary-fixed-dim": "#fbb793",
+                        "on-tertiary-fixed": "#2a1800",
+                        "on-secondary": "#ffffff",
+                        "surface-container-high": "#ede7df",
+                        "on-primary": "#ffffff",
+                        "on-tertiary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Noto Serif"],
+                        "body": ["Manrope"],
+                        "label": ["Manrope"],
+                        "mono": ["IBM Plex Mono"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .editorial-shadow {
+            box-shadow: 0 32px 64px -4px rgba(29, 27, 22, 0.06);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+<!-- TopNavBar -->
+<header class="bg-[#F7F1E8] dark:bg-stone-900 flex justify-between items-center w-full px-8 py-4 max-w-full mx-auto fixed top-0 z-50">
+<div class="text-2xl font-bold font-['Noto_Serif'] text-[#1F1A17] dark:text-[#F7F1E8]">Modern Curator Books</div>
+<nav class="hidden md:flex items-center space-x-8">
+<a class="text-[#7C4A2D] dark:text-[#C58B39] font-bold border-b-2 border-[#7C4A2D] pb-1 font-['Noto_Serif']" href="#">Catalog</a>
+<a class="text-[#1F1A17] dark:text-[#D7C2B9] opacity-80 font-['Noto_Serif'] hover:text-[#7C4A2D] transition-colors duration-200" href="#">Collections</a>
+<a class="text-[#1F1A17] dark:text-[#D7C2B9] opacity-80 font-['Noto_Serif'] hover:text-[#7C4A2D] transition-colors duration-200" href="#">Authors</a>
+</nav>
+<div class="flex items-center space-x-6">
+<button class="material-symbols-outlined text-[#7C4A2D] dark:text-[#D7C2B9] hover:text-[#7C4A2D] transition-colors" data-icon="notifications">notifications</button>
+<button class="material-symbols-outlined text-[#7C4A2D] dark:text-[#D7C2B9] hover:text-[#7C4A2D] transition-colors" data-icon="shopping_cart">shopping_cart</button>
+<img alt="User profile" class="w-10 h-10 rounded-full border-2 border-outline-variant/20" data-alt="Close-up professional headshot of a person with a warm smile, neutral lighting, soft background blur" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCnAA9p_YzeeBe0tPXMLVObsF1qx6twu9DW4kiCbwbdMZ_3vKjEhZlt2mRhG2nMgna80YFIUaYmJQ3NsthoXyYEJGXNAPS87lBvKaGb1Pk0UTuFLwp9LjJj9x9P319DAeDjKBeVk2x9Cnt76M8XdZ8NOv0i8JeQfeioFiyrXbeQedMhjqqledGs55tX0hlmRhDPMAujs_suaZosyz5_DwoJaci-krFM5AR8PvV7vb0ugW_OCf7MH2iHFXlHYCwcM___u-NTztexpOEm"/>
+</div>
+</header>
+<main class="pt-24 pb-20 max-w-7xl mx-auto px-8">
+<!-- Hero Section (Asymmetric Layout) -->
+<section class="grid grid-cols-1 md:grid-cols-12 gap-16 items-start mb-24">
+<!-- Book Cover -->
+<div class="md:col-span-5 relative">
+<div class="editorial-shadow rounded-lg overflow-hidden bg-surface-container-low p-4 transform -rotate-2">
+<img alt="The Alchemist book cover" class="w-full aspect-[2/3] object-cover rounded shadow-lg" data-alt="Premium hardback book cover with elegant gold foil typography on a deep emerald green linen texture, atmospheric lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA-5oQROfoA9FgOhkZhfJezwbgGuD_32kyaxahrZqWoXG8x0koUqs7CA7d_PX1HEjypHKlz1o2HXJPy-y7HT8_NViwHn7U-IKob-7mQPY6vYmLFRYe8sSO0S1Dr75ag0mYGITtw0VljUTVspv2g4_IFcvCsoT3AuXUsTGudJGa4PGk03HnqiVi_SVkU7ADR8dAFVW2o46OV0gzfMql0oe89RrnSdsrBDcqmLZSl5YTjTENwFBgw_cyLmYmo6OiKkwtRD5KQTAHVguM2"/>
+</div>
+<!-- Badge -->
+<div class="absolute -top-4 -right-4 bg-tertiary text-on-tertiary px-4 py-2 rounded-full font-label text-xs uppercase tracking-widest editorial-shadow">
+                    Curator's Choice
+                </div>
+</div>
+<!-- Product Details -->
+<div class="md:col-span-7 pt-8">
+<nav class="flex items-center space-x-2 text-on-surface-variant font-label text-xs uppercase tracking-widest mb-6">
+<span>Catalog</span>
+<span class="material-symbols-outlined text-[10px]" data-icon="chevron_right">chevron_right</span>
+<span>Modern Classics</span>
+</nav>
+<h1 class="text-6xl font-headline font-bold text-on-surface mb-4 leading-tight">The Alchemist: A Fable About Following Your Dream</h1>
+<p class="text-2xl font-headline italic text-on-surface-variant mb-8">By Paulo Coelho</p>
+<div class="flex items-center space-x-4 mb-10">
+<div class="flex items-center text-amber-600">
+<span class="material-symbols-outlined" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" data-icon="star_half" style="font-variation-settings: 'FILL' 0.5;">star_half</span>
+</div>
+<span class="font-mono text-sm text-on-surface-variant">(4.8 / 12,402 reviews)</span>
+</div>
+<div class="bg-surface-container-low p-8 rounded-xl mb-10 editorial-shadow">
+<div class="flex items-baseline space-x-4 mb-6">
+<span class="text-4xl font-mono font-bold text-primary">$24.99</span>
+<span class="text-lg font-mono text-outline line-through">$35.00</span>
+<span class="bg-tertiary-container text-on-tertiary-container px-2 py-1 rounded text-xs font-bold uppercase">Save 30%</span>
+</div>
+<div class="flex flex-col sm:flex-row gap-4">
+<button class="flex-1 bg-primary text-surface-container-lowest py-4 px-8 rounded-xl font-bold hover:bg-primary-container transition-all active:scale-95 flex items-center justify-center space-x-3">
+<span class="material-symbols-outlined" data-icon="shopping_bag">shopping_bag</span>
+<span>Add to Cart</span>
+</button>
+<button class="p-4 border-2 border-outline-variant/20 rounded-xl hover:bg-surface-container-high transition-all">
+<span class="material-symbols-outlined text-primary" data-icon="favorite">favorite</span>
+</button>
+</div>
+<div class="mt-6 flex items-center space-x-6 text-sm text-on-surface-variant font-label">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-sm" data-icon="local_shipping">local_shipping</span>
+<span>Ships in 24 hours</span>
+</div>
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-sm" data-icon="verified">verified</span>
+<span>Signed Edition</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Information Bento Grid -->
+<section class="grid grid-cols-1 md:grid-cols-12 gap-8 mb-24">
+<!-- Synopsis -->
+<div class="md:col-span-8 bg-surface-container-lowest p-12 rounded-xl border border-outline-variant/10 editorial-shadow">
+<h2 class="text-3xl font-headline font-bold mb-8 flex items-center">
+<span class="w-8 h-[2px] bg-primary mr-4"></span>
+                    Synopsis
+                </h2>
+<div class="space-y-6 text-lg leading-relaxed text-on-surface-variant font-body">
+<p class="first-letter:text-5xl first-letter:font-headline first-letter:font-bold first-letter:mr-3 first-letter:float-left first-letter:text-primary">Paulo Coelho's masterpiece tells the mystical story of Santiago, an Andalusian shepherd boy who yearns to travel in search of a worldly treasure. His quest will lead him to riches far different—and far more satisfying—than he ever imagined.</p>
+<p>Santiago's journey teaches us about the essential wisdom of listening to our hearts, of recognizing opportunity and learning to read the omens strewn along life's path, and, most importantly, to follow our dreams. This special edition includes a new foreword by the author and a stunning velvet-bound finish for the modern library.</p>
+</div>
+</div>
+<!-- Author Bio Card -->
+<div class="md:col-span-4 bg-primary text-surface-container-lowest p-8 rounded-xl editorial-shadow relative overflow-hidden flex flex-col justify-end">
+<div class="absolute inset-0 opacity-20 grayscale">
+<img alt="Author Portrait" class="w-full h-full object-cover" data-alt="Introspective black and white portrait of an elderly writer in a sunlit study filled with ancient books" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCo_w4feWZVEhxpocor_ZxzAwItlRUz6BFryKce4b25lPrWCARg_M4HmjJOZCawCJmPv5b273SjwW8rjLGwmMvJ6itjnfCZG3qNg_meiOJ1uMJTSfSAzRtFfVdk0e7FuAK2c7QUQOFrYR8961_kfSKXy6RcE7UxTpUe0sBle-hLKenZ7edydwiWI-C93FhvACMLe1fKCP-ibuOITbLUREWexr0YTh8fHq74yoV-A_stR5JJejjE2dMVOyVg75gC4tAlOarAkbzbnbxt"/>
+</div>
+<div class="relative z-10">
+<h3 class="text-sm font-label uppercase tracking-widest opacity-80 mb-2">The Author</h3>
+<h2 class="text-2xl font-headline font-bold mb-4">Paulo Coelho</h2>
+<p class="text-sm leading-relaxed opacity-90 mb-6">Born in Rio de Janeiro, Paulo Coelho is a global phenomenon. His books have been translated into 81 languages and sold over 210 million copies worldwide.</p>
+<a class="inline-flex items-center text-sm font-bold uppercase tracking-wider group" href="#">
+                        View Catalog 
+                        <span class="material-symbols-outlined ml-2 group-hover:translate-x-1 transition-transform" data-icon="arrow_forward">arrow_forward</span>
+</a>
+</div>
+</div>
+</section>
+<!-- Review Summary -->
+<section class="bg-surface-container-low p-12 rounded-xl mb-24">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-16">
+<div>
+<h2 class="text-3xl font-headline font-bold mb-2">Reader Reviews</h2>
+<p class="text-on-surface-variant font-body mb-8">Based on 12,402 verified purchases</p>
+<div class="flex items-center space-x-4 mb-4">
+<span class="text-6xl font-mono font-bold">4.8</span>
+<div>
+<div class="flex text-amber-600 mb-1">
+<span class="material-symbols-outlined" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<span class="text-xs uppercase tracking-tighter font-label text-on-surface-variant">Global Rating</span>
+</div>
+</div>
+</div>
+<div class="md:col-span-2 space-y-4">
+<!-- Rating Breakdown -->
+<div class="flex items-center space-x-4">
+<span class="w-12 text-sm font-mono text-on-surface-variant">5 Star</span>
+<div class="flex-1 h-2 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 85%"></div>
+</div>
+<span class="w-12 text-sm font-mono text-on-surface-variant text-right">85%</span>
+</div>
+<div class="flex items-center space-x-4">
+<span class="w-12 text-sm font-mono text-on-surface-variant">4 Star</span>
+<div class="flex-1 h-2 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 10%"></div>
+</div>
+<span class="w-12 text-sm font-mono text-on-surface-variant text-right">10%</span>
+</div>
+<div class="flex items-center space-x-4">
+<span class="w-12 text-sm font-mono text-on-surface-variant">3 Star</span>
+<div class="flex-1 h-2 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 3%"></div>
+</div>
+<span class="w-12 text-sm font-mono text-on-surface-variant text-right">3%</span>
+</div>
+<div class="flex items-center space-x-4">
+<span class="w-12 text-sm font-mono text-on-surface-variant">2 Star</span>
+<div class="flex-1 h-2 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 1%"></div>
+</div>
+<span class="w-12 text-sm font-mono text-on-surface-variant text-right">1%</span>
+</div>
+<div class="flex items-center space-x-4 opacity-40">
+<span class="w-12 text-sm font-mono text-on-surface-variant">1 Star</span>
+<div class="flex-1 h-2 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 1%"></div>
+</div>
+<span class="w-12 text-sm font-mono text-on-surface-variant text-right">1%</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Recommendation Shelf -->
+<section>
+<div class="flex justify-between items-end mb-12">
+<div>
+<h2 class="text-sm font-label uppercase tracking-widest text-primary font-bold mb-2">Curated for You</h2>
+<h3 class="text-4xl font-headline font-bold text-on-surface">Readers Also Treasured</h3>
+</div>
+<button class="font-label text-sm font-bold uppercase tracking-widest flex items-center space-x-2 border-b-2 border-primary pb-1">
+<span>View All</span>
+<span class="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+<!-- Book Item 1 -->
+<div class="group">
+<div class="aspect-[2/3] bg-surface-container-low rounded-xl overflow-hidden mb-4 editorial-shadow relative group-hover:-translate-y-2 transition-transform duration-300">
+<img alt="Sidney Sheldon Book" class="w-full h-full object-cover" data-alt="Modern minimalist book cover featuring a single red rose on a stark white background, elegant serif typography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBS2klheTIXk__NW3p0TDsd_Xdt6ifbz7T-qmhbRhF-J7Soe93LtcS5L3Omiq6cdNNXjOVzsm23UrYH36AoUss0A4MVoHQVI1w_SYHVEvAte6upOF5sekfoHRF9xUTegqN2rRDkRaCQCJeI2KnJG1imuKBlE7G4OV72mNW0iYp7lxdOMJLeLIhNfmZ790Fw3OrHgmQM3eT4weFOz0_fCMMjrj7FkRemhj2gXLX5zFkxfXuI58IDT-k7ECoycCbVC9tzodX40GhzwYoE"/>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 transition-colors"></div>
+</div>
+<h4 class="font-headline font-bold text-lg mb-1 group-hover:text-primary transition-colors">Master of the Game</h4>
+<p class="text-sm text-on-surface-variant italic mb-2">Sidney Sheldon</p>
+<p class="font-mono font-bold text-primary">$18.50</p>
+</div>
+<!-- Book Item 2 -->
+<div class="group">
+<div class="aspect-[2/3] bg-surface-container-low rounded-xl overflow-hidden mb-4 editorial-shadow relative group-hover:-translate-y-2 transition-transform duration-300">
+<img alt="Classical Book" class="w-full h-full object-cover" data-alt="Vintage book cover with ornate leather texture and embossed gold patterns, moody library lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDv3V00soPXv5VuQOj3U7tp5N50xadsDkUssEOjD721DRiCiMUA0SnhPiFebE_Y56X8XONcsbAiHrKSXLOg6ZrUSrnec259vKXJT-75ZutHWzg9QljQgJeHkl-r9GbXV26Qn7YoK6Vj-Qil6j6xtsfWkF9UeicxbffGwsNZdW3gvVkfpwrE13YRsq2xGqqdhBnZcUqv9YM0Wgi--n5Gbxnuk9uj1We4WiSanvb0f3TWT2cNM4z7yWYlDX4gZ4z0VTdf0DoqDDEYEBWI"/>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 transition-colors"></div>
+</div>
+<h4 class="font-headline font-bold text-lg mb-1 group-hover:text-primary transition-colors">The Prophet</h4>
+<p class="text-sm text-on-surface-variant italic mb-2">Kahlil Gibran</p>
+<p class="font-mono font-bold text-primary">$15.99</p>
+</div>
+<!-- Book Item 3 -->
+<div class="group">
+<div class="aspect-[2/3] bg-surface-container-low rounded-xl overflow-hidden mb-4 editorial-shadow relative group-hover:-translate-y-2 transition-transform duration-300">
+<img alt="Philosophical Book" class="w-full h-full object-cover" data-alt="Hardcover book with an abstract brushstroke art style in navy and gold, premium paper texture" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBIB0PVPYWCqPviRvnlFvW7A6nKHFgErQqXh_ixzvZryo5Sb4TlQJWQdWWRTzETF4b38qLzsKWY_76ceCxSbzCjn1SETqOx3RDDJ5SnbEABrCfQsfNJPIBrjIcg-_dSjwhyNNjJy8vX7hx9aLfE_0_jrFtQ2I_h9CZGQTzAvVMqgqc5oVnZiDCgxixHbsSV05jiU27zsAkJV5y6u7k_OCnVQFSbb4xzc6CyDhsXq0uRe2ntkR8VQctlGdrDn8z076swyhJxdaXMd0sY"/>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 transition-colors"></div>
+</div>
+<h4 class="font-headline font-bold text-lg mb-1 group-hover:text-primary transition-colors">Meditations</h4>
+<p class="text-sm text-on-surface-variant italic mb-2">Marcus Aurelius</p>
+<p class="font-mono font-bold text-primary">$21.00</p>
+</div>
+<!-- Book Item 4 -->
+<div class="group">
+<div class="aspect-[2/3] bg-surface-container-low rounded-xl overflow-hidden mb-4 editorial-shadow relative group-hover:-translate-y-2 transition-transform duration-300">
+<img alt="Literary Fiction" class="w-full h-full object-cover" data-alt="Softcover book cover with a soft pastel mountain landscape at dusk, thin elegant font" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBH7AwD27OiMXqkCQPnaQvrLA6qMVIwmzK-m3zUdJjNlrVFagMGD1rJ6K3SGYdGknpzNKq1msqtq5dHl5kasb0hrN9WrpoHaUk_R5BhpzypXWsYh0Z5tmTKgVUUNxxy3OJJhdgbuM_aW_KOEoJYAGcrDGyc-PfOh769VCcm2cMYd_j9HRsG_Mh9ZPH965wNXx1s3UMLS0baSVEmAWq0Eb5klho5Tama69-6bE9Oq5gCb61qY10dGrt_2wm5UpEbwt7E-1_li3gD1ohR"/>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 transition-colors"></div>
+</div>
+<h4 class="font-headline font-bold text-lg mb-1 group-hover:text-primary transition-colors">Siddhartha</h4>
+<p class="text-sm text-on-surface-variant italic mb-2">Hermann Hesse</p>
+<p class="font-mono font-bold text-primary">$12.50</p>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-[#F7F1E8] dark:bg-stone-900 border-t border-[#D7C2B9]/20 w-full py-12 px-8">
+<div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 items-center gap-8 w-full">
+<div class="space-y-4">
+<div class="font-['Noto_Serif'] italic text-[#1F1A17] text-xl font-bold">The Modern Curator Bookstore</div>
+<p class="font-['Manrope'] text-xs uppercase tracking-widest text-[#1F1A17] dark:text-[#D7C2B9] opacity-60">© 2024 The Modern Curator Bookstore. All systems operational.</p>
+</div>
+<div class="flex flex-wrap gap-6 md:justify-end">
+<a class="font-['Manrope'] text-xs uppercase tracking-widest text-[#1F1A17] dark:text-[#D7C2B9] opacity-60 hover:opacity-100 transition-opacity" href="#">Terms of Service</a>
+<a class="font-['Manrope'] text-xs uppercase tracking-widest text-[#1F1A17] dark:text-[#D7C2B9] opacity-60 hover:opacity-100 transition-opacity" href="#">Privacy Policy</a>
+<a class="font-['Manrope'] text-xs uppercase tracking-widest text-[#1F1A17] dark:text-[#D7C2B9] opacity-60 hover:opacity-100 transition-opacity" href="#">Service Health</a>
+</div>
+</div>
+</footer>
+</body></html>

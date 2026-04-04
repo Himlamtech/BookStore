@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Modern Curator Books - Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&amp;family=Manrope:wght@400;500;700;800&amp;family=IBM+Plex+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary": "#ffffff",
+                        "outline-variant": "#d7c2b9",
+                        "secondary-container": "#d7e4f2",
+                        "tertiary-fixed": "#ffddb6",
+                        "secondary-fixed": "#d7e4f2",
+                        "surface-container-lowest": "#ffffff",
+                        "background": "#fff9ef",
+                        "on-secondary-container": "#5a6672",
+                        "on-primary": "#ffffff",
+                        "surface-container-high": "#ede7df",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed-variant": "#643f00",
+                        "surface-container-low": "#f9f3ea",
+                        "outline": "#84746c",
+                        "on-primary-container": "#ffbe9b",
+                        "on-secondary": "#ffffff",
+                        "primary-fixed": "#ffdbca",
+                        "surface-container": "#f3ede4",
+                        "primary-fixed-dim": "#fbb793",
+                        "surface-variant": "#e7e2d9",
+                        "secondary-fixed-dim": "#bbc8d6",
+                        "surface-container-highest": "#e7e2d9",
+                        "on-error-container": "#93000a",
+                        "on-error": "#ffffff",
+                        "surface-tint": "#855234",
+                        "surface-bright": "#fff9ef",
+                        "on-primary-fixed": "#331200",
+                        "tertiary-fixed-dim": "#fbba63",
+                        "inverse-surface": "#32302a",
+                        "surface-dim": "#dfd9d1",
+                        "on-surface": "#1d1b16",
+                        "tertiary-container": "#794d00",
+                        "on-background": "#1d1b16",
+                        "secondary": "#54606b",
+                        "surface": "#fff9ef",
+                        "primary": "#603318",
+                        "on-primary-fixed-variant": "#693b1f",
+                        "on-tertiary-fixed": "#2a1800",
+                        "inverse-primary": "#fbb793",
+                        "on-secondary-fixed-variant": "#3c4853",
+                        "on-surface-variant": "#52443d",
+                        "on-secondary-fixed": "#111d27",
+                        "on-tertiary-container": "#ffc16f",
+                        "error-container": "#ffdad6",
+                        "primary-container": "#7c4a2d",
+                        "tertiary": "#5a3800",
+                        "inverse-on-surface": "#f6f0e7"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Noto Serif"],
+                        "body": ["Manrope"],
+                        "label": ["Manrope"],
+                        "mono": ["IBM Plex Mono"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .editorial-shadow {
+            box-shadow: 0 32px 64px -4px rgba(29, 27, 22, 0.06);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body selection:bg-primary-container selection:text-white">
+<!-- TopNavBar -->
+<nav class="bg-[#F7F1E8] dark:bg-stone-900 flex justify-between items-center w-full px-8 py-4 max-w-full mx-auto fixed top-0 z-50">
+<div class="flex items-center gap-12">
+<span class="text-2xl font-bold font-['Noto_Serif'] text-[#1F1A17] dark:text-[#F7F1E8]">Modern Curator Books</span>
+<div class="hidden md:flex gap-8 items-center">
+<a class="text-[#7C4A2D] dark:text-[#C58B39] font-bold border-b-2 border-[#7C4A2D] pb-1 font-['Noto_Serif'] text-on-surface" href="#">Catalog</a>
+<a class="text-[#1F1A17] dark:text-[#D7C2B9] opacity-80 hover:text-[#7C4A2D] transition-colors duration-200 font-['Noto_Serif'] text-on-surface" href="#">Collections</a>
+<a class="text-[#1F1A17] dark:text-[#D7C2B9] opacity-80 hover:text-[#7C4A2D] transition-colors duration-200 font-['Noto_Serif'] text-on-surface" href="#">Authors</a>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="relative hidden lg:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="bg-surface-container-low border-none rounded-xl pl-10 pr-4 py-2 w-64 focus:ring-1 focus:ring-primary text-sm font-label" placeholder="Search the archives..." type="text"/>
+</div>
+<button class="text-[#1F1A17] dark:text-[#D7C2B9] hover:text-[#7C4A2D] transition-all scale-98 active:opacity-80">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-[#1F1A17] dark:text-[#D7C2B9] hover:text-[#7C4A2D] transition-all scale-98 active:opacity-80 relative">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span class="absolute -top-1 -right-1 bg-primary text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full">3</span>
+</button>
+<img alt="User profile" class="w-10 h-10 rounded-full object-cover border-2 border-surface-container-high" data-alt="Portrait of a sophisticated person with glasses in a library setting, warm lighting, blurred book background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4zTKyG6qUr8Q28ipoxKrfGOokxbzC6ukk41iRvUMWIVGE6Ndk8oorbxQYZz8_59BjaK_n2_GN59iRRwwZxpZuEUcjICujq30tByA8SDEUl9-rSXUNhVS_tqpPM8tJyoB2Tvae8-xEo1KwpctkPden334Mk_9lPzK2wsH3eTYxSmTCRtDj47hvRzaX_I0fwVx1rEiaRPs5YzAhL4kwqO091t7e8-M5GtFgg8H6OazwaQjyRgM1fXjrbrOUiE0gXJz20wfaZfdT-_X-"/>
+</div>
+</nav>
+<main class="pt-24 pb-20 max-w-[1440px] mx-auto px-8 space-y-12">
+<!-- Welcome Banner -->
+<section class="relative overflow-hidden rounded-xl bg-surface-container-low p-12 flex items-center min-h-[320px]">
+<div class="relative z-10 max-w-2xl space-y-4">
+<h1 class="font-headline text-5xl font-bold text-on-surface leading-tight">Welcome back, Alex. <br/><span class="italic text-primary">Your next great story awaits.</span></h1>
+<p class="text-on-surface-variant text-lg max-w-md">The archives have been updated with 12 new acquisitions matching your interest in 19th-century realism.</p>
+<button class="bg-primary-container text-surface-container-lowest px-8 py-3 rounded-xl font-label font-bold hover:bg-primary transition-all scale-98 active:opacity-80 flex items-center gap-2 mt-6">
+                    Explore New Arrivals
+                    <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+<div class="absolute right-0 top-0 h-full w-1/2 opacity-20 pointer-events-none">
+<img alt="Abstract paper texture" class="w-full h-full object-cover" data-alt="High-resolution macro shot of handmade textured paper with subtle deckled edges and warm cream tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA767n83M_UJ8duBEDACk3itsOY2YKHV0KCUoDS9V66uWQa5uL1ZXBOXfQtTO6LRviwN8X6y4r_QrFp_-ZOUeClZYyzq9KncEemxJvsHZQyPb4Avl6N8Xg2hrC7INuBhCIM4j7nM9Gw9omXpEB3unCGUUU6mByH1nOebn68x8O4llse5qWAkWxmpKcUazeU320QnHg602cXE3nz2FKW3WCghL4w29WrE_5k1Nh0eA6ED4f7hftlU0cK_Bu6AJIUDMOxawB1VMvKQBXH"/>
+</div>
+</section>
+<!-- KPI Row -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="bg-surface-container-lowest p-8 rounded-xl editorial-shadow group cursor-pointer transition-all hover:-translate-y-1">
+<div class="flex justify-between items-start mb-4">
+<span class="material-symbols-outlined text-primary text-3xl">shopping_bag</span>
+<span class="font-mono text-sm text-outline">01</span>
+</div>
+<h3 class="font-headline text-2xl font-bold">3 Items in Cart</h3>
+<p class="font-label text-sm text-on-surface-variant mt-2 uppercase tracking-widest">Awaiting checkout</p>
+</div>
+<div class="bg-surface-container-lowest p-8 rounded-xl editorial-shadow group cursor-pointer transition-all hover:-translate-y-1">
+<div class="flex justify-between items-start mb-4">
+<span class="material-symbols-outlined text-primary text-3xl">local_shipping</span>
+<span class="font-mono text-sm text-outline">02</span>
+</div>
+<h3 class="font-headline text-2xl font-bold">2 Active Orders</h3>
+<p class="font-label text-sm text-on-surface-variant mt-2 uppercase tracking-widest">In transit to you</p>
+</div>
+<div class="bg-surface-container-lowest p-8 rounded-xl editorial-shadow group cursor-pointer transition-all hover:-translate-y-1 border-t-4 border-primary">
+<div class="flex justify-between items-start mb-4">
+<span class="material-symbols-outlined text-primary text-3xl">auto_stories</span>
+<span class="font-mono text-sm text-outline">03</span>
+</div>
+<h3 class="font-headline text-2xl font-bold">5 Recommended</h3>
+<p class="font-label text-sm text-on-surface-variant mt-2 uppercase tracking-widest">Based on your library</p>
+</div>
+</section>
+<!-- Main Content Split -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+<!-- Left Side: Continue Reading & Curated -->
+<div class="lg:col-span-8 space-y-16">
+<!-- Continue Reading Shelf -->
+<section>
+<div class="flex justify-between items-end mb-8 border-b border-outline-variant/20 pb-4">
+<h2 class="font-headline text-3xl font-bold">Continue Reading</h2>
+<a class="font-label text-sm font-bold text-primary flex items-center gap-1 hover:underline" href="#">View Shelf <span class="material-symbols-outlined text-xs">open_in_new</span></a>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-8">
+<div class="space-y-4 group">
+<div class="aspect-[3/4] rounded-lg overflow-hidden editorial-shadow transition-transform group-hover:scale-[1.02]">
+<img alt="Book cover" class="w-full h-full object-cover" data-alt="Minimalist book cover design for a classic novel with elegant typography and a single botanical illustration on textured paper" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0N6ltW_ZaNtOk_BtBti3a1BwVND1qgk3HRNgo1R9zpwJwIrAnE4yfr47axMUrNm2gQDkx8H9-c2OQEdRAQICC0KvBhXoph_7OygpMITFErlPBh02OzecXW0r0r5O1DmKtLigAuBffNYBDm_RJOUf5ULY_Eq1drkxpgbrpkxj7Pw6TVZ676Fj4kzMzG2dnrviHtMKmwNJ7s5oWlcEXL9DktqQMJjxye-WU_7zehdxbkQBWEW_o3R1xCctd-GXZLUAr9Zpvqi1BweEG"/>
+</div>
+<div>
+<h4 class="font-headline font-bold text-lg">The Alchemist's Shadow</h4>
+<p class="font-label text-sm text-outline">Silas Thorne • 64% Read</p>
+<div class="w-full h-1 bg-surface-container mt-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[64%]"></div>
+</div>
+</div>
+</div>
+<div class="space-y-4 group">
+<div class="aspect-[3/4] rounded-lg overflow-hidden editorial-shadow transition-transform group-hover:scale-[1.02]">
+<img alt="Book cover" class="w-full h-full object-cover" data-alt="Modernist book cover with bold geometric shapes in walnut and ochre tones, sophisticated serif title" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqt2xV_G-Gu8FaP-ged78JRTV6LfD64zn9Vip5qckGAif8xBUKeNLQUgP_hVaNrahaiui2KoYizm4ZvMgMo9hTJcjEEjpNTnx6EA340L08Hy0fh9yYJTohnf_zCtWlp8htixn6700ecLR4_dMKefIwfRDbI2wlpZEnpF8o85NfzztTMwYtTJE_HqkDZkulv6imOduHvFbw6hbqRJshp2jCoNJb5ZUMar1YH4pjJZtsIyPKPyAS_f0RfO-a2yszdWSe2u7RhUQRp0WE"/>
+</div>
+<div>
+<h4 class="font-headline font-bold text-lg">Modern Architecture</h4>
+<p class="font-label text-sm text-outline">Elena Rossi • 12% Read</p>
+<div class="w-full h-1 bg-surface-container mt-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[12%]"></div>
+</div>
+</div>
+</div>
+<div class="space-y-4 group hidden sm:block">
+<div class="aspect-[3/4] rounded-lg overflow-hidden editorial-shadow transition-transform group-hover:scale-[1.02]">
+<img alt="Book cover" class="w-full h-full object-cover" data-alt="Classic leather bound book cover with gold leaf detailing and intricate embossed patterns" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDCrDMEp6udtMUQ2fknE8p8PraqxtmWYJsuaxf-XwVROaF3AoYTnyeUtenYAUAx_B7Y4Ah3W2fvDEVqQ_oLH0HHkucnkq4f-9fogwCD3RseS3hh5jxAWQix2Odm52X5gZhGhnsOA_Pog02Ozv08K2XjXDrdPxmkIWjPhkwG_7s9KivYpGBjW63Tt3J9bB2Ewzv4zLRQhyJj0kL3Q7LTDXlsBF2pee55_qjeR4ZTP7SXz5R3BRkF4VwEvgoV3tcanwtyzC1PLfwTaWmm"/>
+</div>
+<div>
+<h4 class="font-headline font-bold text-lg">Lost Cities of Gold</h4>
+<p class="font-label text-sm text-outline">Julian Vane • 88% Read</p>
+<div class="w-full h-1 bg-surface-container mt-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[88%]"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Curated Recommendation Carousel (Featured) -->
+<section class="bg-surface-container p-10 rounded-xl">
+<div class="flex items-center gap-4 mb-8">
+<span class="w-12 h-[1px] bg-primary"></span>
+<h2 class="font-headline text-xl italic text-primary">Curated For You</h2>
+</div>
+<div class="flex flex-col md:flex-row gap-10 items-center">
+<div class="w-full md:w-1/3 aspect-[3/4] rounded-lg overflow-hidden editorial-shadow">
+<img alt="Featured book" class="w-full h-full object-cover" data-alt="Elegant photography of a rare first edition book lying open on a mahogany desk with soft window light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBS9Al6UAAnKNB2v3s7xnZDSgQOOoYKUL1Bcz15INEO8qKgB7cjer5xxAC8Gp5wMXfxVxLpg3055e_qs_iArvp1teNdevBWOCmNmzUGiXmW6vsBOr7ClNi61SW2BSeRvlu60gDlhdiG7guWjsD06Y5LlT41UwTuJ2L8O5CWDZoa59Y7KgeKhaxSNAmqdKZzgi8CfsaXABBhJ80JbXIB0wBQ-sQD-0vhSh7PRrfBkx5wRnNmyqRcDOF4wbpmtBcWKsq9uKO7Vk7_n0IH"/>
+</div>
+<div class="w-full md:w-2/3 space-y-6">
+<span class="font-label text-xs uppercase tracking-[0.2em] text-outline">Editor's Choice • July 2024</span>
+<h3 class="font-headline text-4xl font-bold leading-tight">The Weight of Silence: A Deep Dive into Arctic Exploration</h3>
+<p class="text-on-surface-variant font-body leading-relaxed">A meticulously researched narrative that follows the harrowing 1893 journey of the 'Polar Star'. Perfect for readers who enjoyed your previous purchases in the History &amp; Expeditions category.</p>
+<div class="flex gap-4">
+<button class="bg-primary text-white px-6 py-2 rounded-xl font-label text-sm font-bold">Add to Collection</button>
+<button class="border border-outline-variant/40 px-6 py-2 rounded-xl font-label text-sm font-bold hover:bg-surface-container-high transition-all">Read Preview</button>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Side: Orders & Intelligence -->
+<div class="lg:col-span-4 space-y-12">
+<!-- Latest Orders Module -->
+<section class="bg-surface-container-low p-8 rounded-xl border border-outline-variant/10">
+<h3 class="font-headline text-2xl font-bold mb-8">Latest Orders</h3>
+<div class="space-y-10">
+<!-- Order 1 -->
+<div class="space-y-6">
+<div class="flex justify-between items-center">
+<span class="font-mono text-xs text-outline">ORD-9921-X</span>
+<span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider">In Transit</span>
+</div>
+<!-- Timeline -->
+<div class="relative flex justify-between">
+<div class="absolute top-[11px] left-0 w-full h-[2px] bg-surface-container-high z-0"></div>
+<div class="absolute top-[11px] left-0 w-2/3 h-[2px] bg-primary z-0"></div>
+<div class="relative z-10 flex flex-col items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-xs" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<span class="font-label text-[10px] uppercase text-on-surface">Placed</span>
+</div>
+<div class="relative z-10 flex flex-col items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-xs" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<span class="font-label text-[10px] uppercase text-on-surface">Payment</span>
+</div>
+<div class="relative z-10 flex flex-col items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-primary border-4 border-surface-container-low flex items-center justify-center">
+</div>
+<span class="font-label text-[10px] uppercase text-primary font-bold">Shipment</span>
+</div>
+<div class="relative z-10 flex flex-col items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-surface-container-high border-4 border-surface-container-low flex items-center justify-center">
+</div>
+<span class="font-label text-[10px] uppercase text-outline">Delivery</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-4 rounded-lg flex gap-4 items-center">
+<div class="w-12 h-16 bg-surface-container rounded overflow-hidden">
+<img alt="Thumbnail" class="w-full h-full object-cover" data-alt="Close up of a book spine with gold embossing" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB87cFbGUlMUjebsdEx6hWqIVv2x-5DyQVlREoxks2TUgAvgklCJsBeKEjwWy3PkEVIbiyVCeTBENqqt3m4VGFSid1Ix-tkqfxjRkFS6Y1gaTHgJXBAewdXBJEypkqMcOGSmZN8hAASJV_v0nEAWmx0nHSUdBEvIKfttZ98exapxMcF_rTjHbC-ucJvmHopt65BePlmdJTI4JuK4j94UEWdcQubuJokis0OM-8_xphNyCRwXPjQ6NaygoBIUZj4yHl0Lyf19P1PLvgU"/>
+</div>
+<div class="flex-1">
+<p class="font-headline text-sm font-bold">The Great Gatsby</p>
+<p class="font-label text-[10px] text-outline">Delivering by tomorrow, 8PM</p>
+</div>
+</div>
+</div>
+<!-- Order 2 -->
+<div class="pt-6 border-t border-outline-variant/20 space-y-4">
+<div class="flex justify-between items-center">
+<span class="font-mono text-xs text-outline">ORD-8842-B</span>
+<span class="text-outline-variant text-[10px] font-bold uppercase tracking-wider">Delivered</span>
+</div>
+<p class="font-body text-sm">Delivered on June 12th • 2 Items</p>
+<button class="text-primary font-label text-xs font-bold hover:underline">Download Invoice</button>
+</div>
+</div>
+<button class="w-full mt-8 py-3 text-center border border-primary/20 rounded-xl font-label text-xs font-bold text-primary hover:bg-surface-container-high transition-all">
+                        View Order History
+                    </button>
+</section>
+<!-- Membership Status / Loyalty -->
+<section class="bg-[#143A36] text-white p-8 rounded-xl relative overflow-hidden">
+<div class="relative z-10">
+<span class="font-label text-[10px] uppercase tracking-[0.3em] opacity-60">Curator Gold Member</span>
+<h3 class="font-headline text-2xl font-bold mt-2">1,240 <span class="text-amber-400">Points</span></h3>
+<p class="text-sm opacity-80 mt-4 leading-relaxed">You are 260 points away from a complimentary rare edition binding.</p>
+<div class="w-full h-[2px] bg-white/10 mt-6 relative">
+<div class="absolute left-0 top-0 h-full w-[80%] bg-amber-400"></div>
+</div>
+</div>
+<!-- Decorative Element -->
+<div class="absolute -right-10 -bottom-10 opacity-10">
+<span class="material-symbols-outlined text-[160px]">auto_stories</span>
+</div>
+</section>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-[#F7F1E8] dark:bg-stone-900 w-full py-12 px-8 border-t border-[#D7C2B9]/20">
+<div class="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-2 items-center gap-8 w-full">
+<div>
+<span class="font-['Noto_Serif'] italic text-[#1F1A17] text-xl font-bold">Modern Curator Books</span>
+<p class="font-['Manrope'] text-xs uppercase tracking-widest text-[#1F1A17] dark:text-[#D7C2B9] opacity-60 mt-4">© 2024 The Modern Curator Bookstore. All systems operational.</p>
+</div>
+<div class="flex flex-wrap gap-8 md:justify-end">
+<a class="font-['Manrope'] text-xs uppercase tracking-widest text-[#1F1A17] dark:text-[#D7C2B9] opacity-60 hover:opacity-100 transition-opacity" href="#">Terms of Service</a>
+<a class="font-['Manrope'] text-xs uppercase tracking-widest text-[#1F1A17] dark:text-[#D7C2B9] opacity-60 hover:opacity-100 transition-opacity" href="#">Privacy Policy</a>
+<a class="font-['Manrope'] text-xs uppercase tracking-widest text-[#1F1A17] dark:text-[#D7C2B9] opacity-60 hover:opacity-100 transition-opacity" href="#">Service Health</a>
+</div>
+</div>
+</footer>
+</body></html>

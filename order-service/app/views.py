@@ -1,5 +1,8 @@
+from __future__ import annotations
+
 import os
 from decimal import Decimal
+from typing import Any
 
 import requests
 from rest_framework import status
@@ -9,9 +12,85 @@ from rest_framework.views import APIView
 from app.models import Order, OrderItem
 from app.serializers import OrderSerializer
 
+AUTH_SERVICE_URL = os.environ.get("AUTH_SERVICE_URL", "http://auth-service:8000")
 BOOK_SERVICE_URL = os.environ.get("BOOK_SERVICE_URL", "http://book-service:8000")
 PAY_SERVICE_URL = os.environ.get("PAY_SERVICE_URL", "http://pay-service:8000")
 SHIP_SERVICE_URL = os.environ.get("SHIP_SERVICE_URL", "http://ship-service:8000")
+INTERNAL_SERVICE_TOKEN = os.environ.get(
+    "INTERNAL_SERVICE_TOKEN",
+    "bookstore-internal-token",
+).strip()
+
+
+def _is_internal_request(request) -> bool:
+    """Return whether the request belongs to the trusted system actor."""
+    token = request.headers.get("X-Internal-Token", "").strip()
+    return bool(INTERNAL_SERVICE_TOKEN) and token == INTERNAL_SERVICE_TOKEN
+
+
+def _service_headers() -> dict[str, str]:
+    """Return headers for internal service-to-service calls."""
+    if not INTERNAL_SERVICE_TOKEN:
+        return {}
+    return {"X-Internal-Token": INTERNAL_SERVICE_TOKEN}
+
+
+def _current_account(request) -> tuple[dict[str, Any] | None, Response | None]:
+    """Resolve the current actor from auth-service or the internal token."""
+    if _is_internal_request(request):
+        return {"role": "SYSTEM", "permissions": ["*"]}, None
+
+    authorization = request.headers.get("Authorization", "").strip()
+    if not authorization:
+        return None, Response(
+            {"error": "Authentication required"},
+            status=status.HTTP_401_UNAUTHORIZED,
+        )
+
+    try:
+        response = requests.get(
+            f"{AUTH_SERVICE_URL}/auth/me/",
+            headers={"Authorization": authorization},
+            timeout=5,
+        )
+        if response.status_code == status.HTTP_401_UNAUTHORIZED:
+            return None, Response(
+                {"error": "Invalid or expired token"},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+        response.raise_for_status()
+        payload = response.json()
+    except requests.RequestException:
+        return None, Response(
+            {"error": "Auth service unavailable"},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
+    except ValueError:
+        return None, Response(
+            {"error": "Auth service returned invalid payload"},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
+
+    if not isinstance(payload, dict):
+        return None, Response(
+            {"error": "Auth service returned invalid payload"},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
+    return payload, None
+
+
+def _has_permission(account: dict[str, Any], permission: str) -> bool:
+    """Return whether the resolved account has the requested permission."""
+    permissions = account.get("permissions", [])
+    return "*" in permissions or permission in permissions
+
+
+def _account_profile_id(account: dict[str, Any]) -> int | None:
+    """Return the customer profile id from the auth payload when present."""
+    profile_id = account.get("profile_id")
+    if isinstance(profile_id, int):
+        return profile_id
+    return None
 
 
 def _book_payload(book: dict, stock: int) -> dict:
@@ -32,6 +111,7 @@ def _restore_original_stock(book_snapshots: dict[int, dict]) -> None:
             requests.put(
                 f"{BOOK_SERVICE_URL}/books/{book_id}/",
                 json=_book_payload(book, int(book.get("stock", 0))),
+                headers=_service_headers(),
                 timeout=5,
             ).raise_for_status()
         except requests.RequestException:
@@ -49,6 +129,7 @@ def _increase_stock(book_snapshots: dict[int, dict], quantities: dict[int, int])
             requests.put(
                 f"{BOOK_SERVICE_URL}/books/{book_id}/",
                 json=_book_payload(book, restored_stock),
+                headers=_service_headers(),
                 timeout=5,
             ).raise_for_status()
         except requests.RequestException:
@@ -59,12 +140,65 @@ class OrderListCreate(APIView):
     """List all orders or create a new order."""
 
     def get(self, request) -> Response:
+        account, error = _current_account(request)
+        if error is not None:
+            return error
+        if account is None:
+            return Response(
+                {"error": "Authentication required"},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
         orders = Order.objects.all()
+        if (
+            not _is_internal_request(request)
+            and account.get("role") == "CUSTOMER"
+            and _account_profile_id(account) is not None
+        ):
+            orders = orders.filter(customer_id=_account_profile_id(account))
+        elif (
+            not _is_internal_request(request)
+            and not _has_permission(account, "manage_orders")
+        ):
+            return Response(
+                {"error": "Forbidden"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         serializer = OrderSerializer(orders, many=True)
         return Response(serializer.data)
 
     def post(self, request) -> Response:
+        account, error = _current_account(request)
+        if error is not None:
+            return error
+        if account is None:
+            return Response(
+                {"error": "Authentication required"},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
         customer_id = request.data.get("customer_id")
+        if _is_internal_request(request):
+            customer_id = request.data.get("customer_id")
+        elif account.get("role") == "CUSTOMER":
+            customer_profile_id = _account_profile_id(account)
+            if customer_profile_id is None:
+                return Response(
+                    {"error": "Customer profile is not linked to this account"},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            if customer_id is not None and int(customer_id) != customer_profile_id:
+                return Response(
+                    {"error": "Forbidden"},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            customer_id = customer_profile_id
+        elif not _has_permission(account, "manage_orders"):
+            return Response(
+                {"error": "Forbidden"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         items_data = request.data.get("items", [])
         payment_method = request.data.get("payment_method", "CARD")
         shipping_address = request.data.get("shipping_address", "")
@@ -91,7 +225,11 @@ class OrderListCreate(APIView):
                 )
 
             try:
-                book_resp = requests.get(f"{BOOK_SERVICE_URL}/books/{book_id}/", timeout=5)
+                book_resp = requests.get(
+                    f"{BOOK_SERVICE_URL}/books/{book_id}/",
+                    headers=_service_headers(),
+                    timeout=5,
+                )
                 book_resp.raise_for_status()
                 book = book_resp.json()
             except requests.RequestException:
@@ -131,6 +269,7 @@ class OrderListCreate(APIView):
                 stock_resp = requests.put(
                     f"{BOOK_SERVICE_URL}/books/{book_id}/",
                     json=_book_payload(book, updated_stock),
+                    headers=_service_headers(),
                     timeout=5,
                 )
                 stock_resp.raise_for_status()
@@ -151,6 +290,7 @@ class OrderListCreate(APIView):
                     "amount": str(total_amount),
                     "method": payment_method,
                 },
+                headers=_service_headers(),
                 timeout=5,
             )
             pay_resp.raise_for_status()
@@ -168,6 +308,7 @@ class OrderListCreate(APIView):
             ship_resp = requests.post(
                 f"{SHIP_SERVICE_URL}/shipments/reserve/",
                 json={"order_id": order.id, "address": shipping_address},
+                headers=_service_headers(),
                 timeout=5,
             )
             ship_resp.raise_for_status()
@@ -180,6 +321,7 @@ class OrderListCreate(APIView):
                 pay_data = pay_resp.json()
                 requests.post(
                     f"{PAY_SERVICE_URL}/payments/{pay_data['id']}/cancel/",
+                    headers=_service_headers(),
                     timeout=5,
                 )
             except requests.RequestException:
@@ -201,10 +343,37 @@ class OrderDetail(APIView):
     """Retrieve a single order."""
 
     def get(self, request, pk: int) -> Response:
+        account, error = _current_account(request)
+        if error is not None:
+            return error
         try:
             order = Order.objects.get(pk=pk)
         except Order.DoesNotExist:
             return Response({"error": "Order not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        if account is None:
+            return Response(
+                {"error": "Authentication required"},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+        if (
+            not _is_internal_request(request)
+            and account.get("role") == "CUSTOMER"
+            and _account_profile_id(account) != int(order.customer_id)
+        ):
+            return Response(
+                {"error": "Forbidden"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        if (
+            not _is_internal_request(request)
+            and account.get("role") != "CUSTOMER"
+            and not _has_permission(account, "manage_orders")
+        ):
+            return Response(
+                {"error": "Forbidden"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         serializer = OrderSerializer(order)
         return Response(serializer.data)
 
@@ -213,6 +382,19 @@ class OrderStatusUpdate(APIView):
     """Update order status."""
 
     def put(self, request, pk: int) -> Response:
+        account, error = _current_account(request)
+        if error is not None:
+            return error
+        if account is None:
+            return Response(
+                {"error": "Authentication required"},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+        if not _is_internal_request(request) and not _has_permission(account, "manage_orders"):
+            return Response(
+                {"error": "Forbidden"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         try:
             order = Order.objects.get(pk=pk)
         except Order.DoesNotExist:
@@ -234,7 +416,11 @@ class OrderStatusUpdate(APIView):
                 book_id = int(item.book_id)
                 book_quantities[book_id] = book_quantities.get(book_id, 0) + int(item.quantity)
                 try:
-                    book_resp = requests.get(f"{BOOK_SERVICE_URL}/books/{book_id}/", timeout=5)
+                    book_resp = requests.get(
+                        f"{BOOK_SERVICE_URL}/books/{book_id}/",
+                        headers=_service_headers(),
+                        timeout=5,
+                    )
                     book_resp.raise_for_status()
                     book_snapshots[book_id] = book_resp.json()
                 except requests.RequestException:

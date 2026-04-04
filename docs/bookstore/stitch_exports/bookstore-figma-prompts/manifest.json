@@ -1,0 +1,140 @@
+{
+  "project": {
+    "id": "18160240527360575679",
+    "title": "Bookstore Figma Prompts",
+    "exported_at": "2026-04-04",
+    "export_root": "/home/iec/lamnh/university/bookstore/docs/bookstore/stitch_exports/bookstore-figma-prompts"
+  },
+  "items": [
+    {
+      "title": "Design System",
+      "id": "asset-stub-assets-6cdbd29dad094770b94a122bfc6220d7-1775237396795",
+      "type": "design_system",
+      "local_design_system_json": "design-system.json",
+      "hosted_html_url": null,
+      "hosted_screenshot_url": null,
+      "status": "metadata_only"
+    },
+    {
+      "title": "S14 - System Workflow Monitor",
+      "id": "20755a79b8a644a6beddbdc8640ae874",
+      "type": "screen",
+      "local_html": "screens/s14-system-workflow-monitor.html",
+      "local_image": "screens/s14-system-workflow-monitor.png",
+      "hosted_html_url": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sX2JmZWVlODRkMTdkMzRhZGFhNDYzOThhMmU3MGIxZGNiEgsSBxDL8JeUxAQYAZIBJAoKcHJvamVjdF9pZBIWQhQxODE2MDI0MDUyNzM2MDU3NTY3OQ&filename=&opi=89354086",
+      "hosted_screenshot_url": "https://lh3.googleusercontent.com/aida/ADBb0uh90F98Zb47JdPrcLeWVBby1yXaLy4H7De3vV_uCQjE8ZUOC6eSnTW1KcxObUX4mH7gEaG1yjCX0pUY2l17cpMhZlG2uIWZ17uJjF3Qs5kFVVJ02DarXSRruttbIJ0z9V0WRrF8Ni2vrGhR6aOoDcKPGGG30CsDx7fYUibVMOcgy4zigYqtShIKG2AEA0xw5YZol_KAsgXlHCtb3b6kAaBhwdTcT0Yu3JL-YoT2_Ri41LOhjRKdhxtdbpTY",
+      "status": "downloaded"
+    },
+    {
+      "title": "S04 - Book Detail",
+      "id": "317bda30c9f545fcaf7b359c588a4b85",
+      "type": "screen",
+      "local_html": "screens/s04-book-detail.html",
+      "local_image": "screens/s04-book-detail.png",
+      "hosted_html_url": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzRkMDQ1MTdmYTE5ZDRkNzQ5MDYzNTEwZjc2MDYxNzVhEgsSBxDL8JeUxAQYAZIBJAoKcHJvamVjdF9pZBIWQhQxODE2MDI0MDUyNzM2MDU3NTY3OQ&filename=&opi=89354086",
+      "hosted_screenshot_url": "https://lh3.googleusercontent.com/aida/ADBb0uiYmU_7t2vV7wTq-jmfB_e_tEfmhOUdMHYcVhAuu_Y4akm2RiC0EWEhyAbJFxSS5rd72s_t7M22zGvhsyZ0z40JejQemDJ5zEJpoj1wDd32GSr6vc8RXE_pKDcvR2LUp7j14y_0qEvanGPa7yGqlBd7U4i_q_Z0euZAOzKTeQlMcLT701WaIFJoMPrBLH-tqexd6yD_zW7yO5fsaziag53RU7T7JTsaehRiNEgiSgSmK9qSVtV9w0FYMwA",
+      "status": "downloaded"
+    },
+    {
+      "title": "S11 - Manager Dashboard",
+      "id": "3d2e2879899f4feb93378cea6fa28c5b",
+      "type": "screen",
+      "local_html": "screens/s11-manager-dashboard.html",
+      "local_image": "screens/s11-manager-dashboard.png",
+      "hosted_html_url": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzAxYmM0YThmMTdhZDQyYjlhMDRiZWJkNzZiNzE4Njg0EgsSBxDL8JeUxAQYAZIBJAoKcHJvamVjdF9pZBIWQhQxODE2MDI0MDUyNzM2MDU3NTY3OQ&filename=&opi=89354086",
+      "hosted_screenshot_url": "https://lh3.googleusercontent.com/aida/ADBb0ugsXNNc-EkXeU1XGvKruOFybc008rDd6mcmK3eRk_aZBw0hhTHoy8laNwPvUdgYvJbcbgxS6PaB1WwTqlyoLiO8XTIT7HHKyZ0n_Qx1vUiBdIH1Be67W3rfhpaqAVK1WVx9dhuRjmOtLdKpbvkCg29G9zgSME3kNEIjtMwtgdcgJi6tAlIbnAKgAGiU26PmT6YRgCWiJBWJrDF_LgLiro_hPFlyo_1RMfjAs2-tg5qBJxj6ehZEshGZJfU",
+      "status": "downloaded"
+    },
+    {
+      "title": "BookStore Design Requirements (PRD)",
+      "id": "45fc104021f74a96917b94eaa9fbf7db",
+      "type": "document_screen",
+      "local_html": "screens/bookstore-design-requirements-prd.html",
+      "local_image": null,
+      "hosted_html_url": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzVmZGMzZDgwNmNkZjRhYmFiMDBiNzYwZjg5NzdmZTRlEgsSBxDL8JeUxAQYAZIBJAoKcHJvamVjdF9pZBIWQhQxODE2MDI0MDUyNzM2MDU3NTY3OQ&filename=&opi=89354086",
+      "hosted_screenshot_url": null,
+      "status": "partial",
+      "notes": "Stitch did not expose a screenshot URL for this document screen. The HTML export is a short markdown-style PRD summary rather than a rendered UI screen."
+    },
+    {
+      "title": "S02 - Customer Home Dashboard",
+      "id": "467af563a8144e97a76d43ead71ccefe",
+      "type": "screen",
+      "local_html": "screens/s02-customer-home-dashboard.html",
+      "local_image": "screens/s02-customer-home-dashboard.png",
+      "hosted_html_url": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sX2NlYWY1MmUwMzA4MTQ2NjNiNzM0YTFiMzNkZGQ0MjdjEgsSBxDL8JeUxAQYAZIBJAoKcHJvamVjdF9pZBIWQhQxODE2MDI0MDUyNzM2MDU3NTY3OQ&filename=&opi=89354086",
+      "hosted_screenshot_url": "https://lh3.googleusercontent.com/aida/ADBb0uhfrq6j-hiNuJNAjaiaNltwKkiQlIr5AUP1OwE-ES-8G-AWipgBuIV98BaWKGGV06lY2ua8cv1HIfstnEElejbcvclBh5DUE6BWe6FBWl-bic7dMWVY9PZXH6q_kTZcG8pKJoMPs7eG6TsL87EUpD88RtESqRKU4o5tzA9QNr1AvoJhMduTZdcjAiXCD0cUuz97NmCMc6KJnR1_aun9O0BS_tskq8TEq2zkBEwQ_7aa5yWwh5OqoXHDklo",
+      "status": "downloaded"
+    },
+    {
+      "title": "S06 - Orders & Tracking",
+      "id": "887109e809014644a30c2a31e6882548",
+      "type": "screen",
+      "local_html": "screens/s06-orders-tracking.html",
+      "local_image": "screens/s06-orders-tracking.png",
+      "hosted_html_url": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzVhN2QxMmU4Nzc5NDQ2YzFiYzhhMjllZGNhZDVkODcyEgsSBxDL8JeUxAQYAZIBJAoKcHJvamVjdF9pZBIWQhQxODE2MDI0MDUyNzM2MDU3NTY3OQ&filename=&opi=89354086",
+      "hosted_screenshot_url": "https://lh3.googleusercontent.com/aida/ADBb0ujjylS-lHOi5e72PM9D_0ScGwZ3Wwoc9AEEmNZnRJZsLU39oFxw_GmYRL8kI-YSPbNUop2EGMQDZb1KJ2XwS362beQJgLjgnyEOcDsgXq-5K71feONmB_8lz0ln4DTeOhSynHErhNtwziDFBetVWu93ffVnogXUQ6nDaBZxGeHwDbsHa-FUw_hWgolcqug3DfJcH0O13QAaHMtTBuXUCCg2jJm51-pL7FN9dy9LKADRtPVN9MlRzNKFYOiq",
+      "status": "downloaded"
+    },
+    {
+      "title": "S08 - Staff Dashboard",
+      "id": "8de8c6c085134e85a4adff0506ed88eb",
+      "type": "screen",
+      "local_html": "screens/s08-staff-dashboard.html",
+      "local_image": "screens/s08-staff-dashboard.png",
+      "hosted_html_url": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sX2EyNDc5ZGY1NTk2OTQ3NGRiODA5MGQ5N2M0N2Y2OWZhEgsSBxDL8JeUxAQYAZIBJAoKcHJvamVjdF9pZBIWQhQxODE2MDI0MDUyNzM2MDU3NTY3OQ&filename=&opi=89354086",
+      "hosted_screenshot_url": "https://lh3.googleusercontent.com/aida/ADBb0uiCSWaAu505eFTQHIPUj1x2vASxOQccYphxBvDy2QhjqF9CgfFlKLso5KyCOweIKrAJIWMnAQGRUPQMpqQj6ISnR51pAYdUhoJIF-sq9Jcyr1ZDWqhJLuPGdd8-oXjM0SKbS0_4GHnn8tb0bwF741ez2ncDYouC3C_i-f0eY5-YI4fCa49j_x8_q8G2rf3eqf81PrGvLTwz1INh661ceA5_OdOPGfSgcxGafeNUfDXpg7_c1hOhsA0_lalX",
+      "status": "downloaded"
+    },
+    {
+      "title": "S01 - Global Entry / Actor Router",
+      "id": "a62a8fc3dc8444a88844eae7e35fe14d",
+      "type": "screen",
+      "local_html": "screens/s01-global-entry-actor-router.html",
+      "local_image": "screens/s01-global-entry-actor-router.png",
+      "hosted_html_url": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sX2Q3MWJjYjVmOWQzMzQ0YmQ5ZjVhMjEzMjhhNjIyMGM1EgsSBxDL8JeUxAQYAZIBJAoKcHJvamVjdF9pZBIWQhQxODE2MDI0MDUyNzM2MDU3NTY3OQ&filename=&opi=89354086",
+      "hosted_screenshot_url": "https://lh3.googleusercontent.com/aida/ADBb0uiKddnXAavVCn7_NwhBdoGOC94tf4j92MuMkW-CR4reGlj3LO6p9d_opSXBaQO7KWB_JKHTIN9ivRLT7RNL_qDSp7n_EOJ4U5KmoLvSghhpW_xJwyFRRG2kVqChwvGqjqZK-sXcO4fdK8Miwtqc0K2ZtTWzT7AbjjIKyAI-FiWwBaa0dOS2E2W9z7Hw11FI5eWGfD5vGg7zr7A_Q6jChXiqLNLVZ_e6_WCrHJJAvLhDK1y46c7Rw0_QMHM",
+      "status": "downloaded"
+    },
+    {
+      "title": "S03 - Browse & Search",
+      "id": "b7150456a0894090b9dce715b7f7c429",
+      "type": "screen",
+      "local_html": "screens/s03-browse-search.html",
+      "local_image": "screens/s03-browse-search.png",
+      "hosted_html_url": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzcwZTI0NDAzOTRhMDQ0ODhiMjNiMmRiZDQyZWRlYWJlEgsSBxDL8JeUxAQYAZIBJAoKcHJvamVjdF9pZBIWQhQxODE2MDI0MDUyNzM2MDU3NTY3OQ&filename=&opi=89354086",
+      "hosted_screenshot_url": "https://lh3.googleusercontent.com/aida/ADBb0ug_JFQ-OyJtn-nrEQMD3qs7Vlul7UnEfMKFRZRoysOEBm9fAUui1fExGtYwF2tQ0UbQXtd-RCdfhTYUmpMV89Wk8QkYV0fPab62J-DBq3Q0iLFli-gOAidtD-an0bmQn55UWmTU2pyIaMsS8isszD0wKODty5j3Bq8BtYkjctNlPqHbl1cipzQLh8RwiXz8iPoQYFt_ellqTDN1Jozg4mpsErkgIXnkihrbOfRddFWcjAwWZl02ez8MOrk",
+      "status": "downloaded"
+    },
+    {
+      "title": "S12 - Funnel Analytics",
+      "id": "bc02d0fc779b48e5b4e8f868fc16da79",
+      "type": "screen",
+      "local_html": "screens/s12-funnel-analytics.html",
+      "local_image": "screens/s12-funnel-analytics.png",
+      "hosted_html_url": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzU0OGJmZTk5NTcyMjRjYzI4NDZhYTk1NjM0MDgyMjVmEgsSBxDL8JeUxAQYAZIBJAoKcHJvamVjdF9pZBIWQhQxODE2MDI0MDUyNzM2MDU3NTY3OQ&filename=&opi=89354086",
+      "hosted_screenshot_url": "https://lh3.googleusercontent.com/aida/ADBb0ug-_kXnmetE1eqLNmZGHC_DYNA-D1DQ5ZUayawIkDvGu934YzFxcj33kWBSN2O_tdVOZXILkPf85m6454h85upnEQtWUQ-PaPi2_tA1gUpJjmL0QrSXsUarP1xDVo9Z5mnHlEV7e4AhkicKnI50smxTqduccVRi9ieYcTer7xPl48Nrj2jyKWXIJ5SL49IvTFhhUztASvA0VFJO2iqIgJGektjTVqeWOcLhGnhX0paGMY013csSIXVjrbPi",
+      "status": "downloaded"
+    },
+    {
+      "title": "S05 - Cart & Checkout",
+      "id": "ca87260d30f5490089dc19821c4fed51",
+      "type": "screen",
+      "local_html": "screens/s05-cart-checkout.html",
+      "local_image": "screens/s05-cart-checkout.png",
+      "hosted_html_url": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzg1Yjg1ZTU0ODAwMTQwZjliZmU2MjE2NGFlZTg2ZDViEgsSBxDL8JeUxAQYAZIBJAoKcHJvamVjdF9pZBIWQhQxODE2MDI0MDUyNzM2MDU3NTY3OQ&filename=&opi=89354086",
+      "hosted_screenshot_url": "https://lh3.googleusercontent.com/aida/ADBb0ui4dy3xBoe7ZUbAeRP0zS5XHPbR17q0fkZFfSZmFFgBmSnSw2bITEv8nT4h00gL76pIxJXNhTpMgvJi963Sk1JgUPH1w3TnuiUL_qXLrxwl7oe2fvUaAzvcf8dvX5nnM9Wp94GIpe1rY4AIEK2cPR-IwDe8o91sS5d5bF8B9hPpuAtKXXk1qfL0MN0kRlNRCbJaZGnVNfXtORfaSHDj3RRokIo4ln2naJuxZtjLe4DbszLnpc54jYfwFVwK",
+      "status": "downloaded"
+    },
+    {
+      "title": "S07 - Reviews & Recommendations",
+      "id": "ce644291889e426984ef0b45c9e5f413",
+      "type": "screen",
+      "local_html": "screens/s07-reviews-recommendations.html",
+      "local_image": "screens/s07-reviews-recommendations.png",
+      "hosted_html_url": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sX2Q5NGU3MGRiZmZjMDRlYjE4MTZkOGViOWZiMmFhYWJhEgsSBxDL8JeUxAQYAZIBJAoKcHJvamVjdF9pZBIWQhQxODE2MDI0MDUyNzM2MDU3NTY3OQ&filename=&opi=89354086",
+      "hosted_screenshot_url": "https://lh3.googleusercontent.com/aida/ADBb0ujzXzaSu0AUTu7bHflSPWLyop0YI5D2WXYpzLxg7wp-fsVbW7C0qjml49R7JNxTDlM1rShKMXxxYaiELdx-flVOG_6jg_C3AeAXHQUyz1SA2y5I_1fzWtfuh6ufMPiA7Kpb2SuyiqLhza7biahnKuemd01dpulW-EFzGS54ePt46kir9iUKP09S3VIdAc9dhLAWbQ7GL4RUJrSre9N5nudjcRxn5jTP-G8v9zbETbjpjWrlyfD-FKzWRRDv",
+      "status": "downloaded"
+    }
+  ]
+}

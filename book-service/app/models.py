@@ -6,6 +6,7 @@ class Book(models.Model):
 
     title = models.CharField(max_length=255)
     author = models.CharField(max_length=255)
+    summary = models.TextField(blank=True, default="")
     price = models.DecimalField(max_digits=10, decimal_places=2)
     stock = models.IntegerField(default=0)
     catalog_id = models.IntegerField(null=True, blank=True)

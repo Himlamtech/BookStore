@@ -4,7 +4,9 @@ import requests
 from rest_framework.test import APIRequestFactory
 from django.test import TestCase
 
-from app.views import Recommendations
+from app.views import RecommendationExplain, Recommendations, RagQuery
+
+INTERNAL_HEADERS = {"HTTP_X_INTERNAL_TOKEN": "bookstore-internal-token"}
 
 
 class RecommendationApiTests(TestCase):
@@ -13,54 +15,64 @@ class RecommendationApiTests(TestCase):
     def setUp(self) -> None:
         self.factory = APIRequestFactory()
         self.view = Recommendations.as_view()
+        self.explain_view = RecommendationExplain.as_view()
+        self.rag_view = RagQuery.as_view()
 
-    @patch("app.views.requests.get")
-    def test_get_recommendations_when_book_service_available_returns_ids(self, mock_get: Mock) -> None:
-        orders_response = Mock()
-        orders_response.raise_for_status.return_value = None
-        orders_response.json.return_value = [{"customer_id": 1, "items": [{"book_id": 1}]}]
-        orders_response.status_code = 200
-
-        books_response = Mock()
-        books_response.raise_for_status.return_value = None
-        books_response.json.return_value = [{"id": 1, "title": "A"}, {"id": 2, "title": "B"}]
-        books_response.status_code = 200
-
-        review_response_book1 = Mock()
-        review_response_book1.status_code = 200
-        review_response_book1.json.return_value = [{"rating": 5}]
-
-        review_response_book2 = Mock()
-        review_response_book2.status_code = 200
-        review_response_book2.json.return_value = [{"rating": 4}, {"rating": 5}]
-
-        mock_get.side_effect = [
-            orders_response,
-            books_response,
-            review_response_book1,
-            review_response_book2,
-        ]
-
-        request = self.factory.get("/recommendations/1/")
+    @patch("app.views.generate_recommendations")
+    def test_get_recommendations_returns_ai_payload(self, mock_generate: Mock) -> None:
+        mock_generate.return_value = {
+            "customer_id": 1,
+            "recommended_book_ids": [2, 3],
+            "recommendations": [{"book_id": 2, "reason": "Matched."}],
+            "mode": "personalized",
+            "profile_summary": "Profile summary.",
+        }
+        request = self.factory.get("/recommendations/1/", **INTERNAL_HEADERS)
         response = self.view(request, customer_id=1)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["recommended_book_ids"], [2])
+        self.assertEqual(response.data["recommended_book_ids"], [2, 3])
+        self.assertEqual(response.data["mode"], "personalized")
 
-    @patch("app.views.requests.get")
-    def test_get_recommendations_when_book_service_down_returns_bad_gateway(self, mock_get: Mock) -> None:
-        orders_response = Mock()
-        orders_response.raise_for_status.return_value = None
-        orders_response.json.return_value = []
-        orders_response.status_code = 200
+    @patch("app.views.explain_recommendation")
+    def test_post_explain_returns_reason(self, mock_explain: Mock) -> None:
+        mock_explain.return_value = {
+            "customer_id": 1,
+            "book_id": 7,
+            "profile_summary": "Profile summary.",
+            "explanation": "Matched your reading taste.",
+            "mode": "personalized",
+        }
+        request = self.factory.post(
+            "/recommendations/explain/",
+            {"customer_id": 1, "book_id": 7},
+            format="json",
+            **INTERNAL_HEADERS,
+        )
+        response = self.explain_view(request)
 
-        books_response = Mock()
-        books_response.raise_for_status.side_effect = requests.RequestException("book down")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["book_id"], 7)
+        self.assertEqual(response.data["explanation"], "Matched your reading taste.")
 
-        mock_get.side_effect = [orders_response, books_response]
+    @patch("app.views.answer_catalog_question")
+    def test_post_rag_query_returns_answer(self, mock_answer: Mock) -> None:
+        mock_answer.return_value = {
+            "answer": "Bạn có thể thử cuốn Clean Architecture.",
+            "sources": [{"book_id": 1, "title": "Clean Architecture"}],
+            "matched_books": [1],
+            "citations": [{"book_id": 1, "title": "Clean Architecture"}],
+            "model_used": "llama3.1-8b",
+            "fallback_used": True,
+            "grounded": True,
+        }
+        request = self.factory.post(
+            "/rag/query/",
+            {"question": "Sach nao hop voi toi?"},
+            format="json",
+        )
+        response = self.rag_view(request)
 
-        request = self.factory.get("/recommendations/1/")
-        response = self.view(request, customer_id=1)
-
-        self.assertEqual(response.status_code, 502)
-        self.assertEqual(response.data["error"], "Book service unavailable")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["matched_books"], [1])
+        self.assertEqual(response.data["grounded"], True)

@@ -18,11 +18,6 @@ bookstore-microservice/
 │   │   └── urls.py
 │   ├── requirements.txt
 │   └── Dockerfile
-├── api-gateway/
-│   ├── gateway/
-│   │   ├── views.py         # Proxy / template views only — no business logic
-│   │   └── templates/
-│   └── Dockerfile
 └── docker-compose.yml
 ```
 
@@ -32,7 +27,7 @@ bookstore-microservice/
 
 1. **No shared database.** Every service owns its own DB. Never add a ForeignKey that crosses service boundaries — use integer IDs to reference remote resources.
 2. **No shared code.** Do not create a common `utils/` package imported by multiple services. Duplicate if necessary.
-3. **No business logic in the gateway.** `api-gateway` only proxies requests and renders templates.
+3. **No business logic in the frontend or edge layer.** Backend services own business rules.
 4. **REST for A05, events for A06.** Assignment 05 uses synchronous `requests` calls. Assignment 06 replaces them with RabbitMQ messages.
 5. **One Django app per service** (`app/`). Do not add a second app unless explicitly requested.
 
@@ -133,7 +128,7 @@ CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
 
 ## What NOT to Do
 
-- Do NOT add authentication logic inside individual services (A05). That belongs in `api-gateway` (A06: `auth-service`).
+- Do NOT add authentication logic inside individual services (A05). That belongs in a dedicated auth or edge layer.
 - Do NOT add pagination, filtering, or search unless the task explicitly asks for it.
 - Do NOT modify `docker-compose.yml` service ports without updating `README.md` and `docs/api.md`.
 - Do NOT commit `db.sqlite3` or `*.pyc` files.

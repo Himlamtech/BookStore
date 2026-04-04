@@ -9,131 +9,146 @@ services:
     ports:
       - "33061:3306"
     volumes:
-      - customer_db_data:/var/lib/mysql
+      - customer_mysql_db_data_v2:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pcustomer_root_pass"]
       interval: 10s
       timeout: 5s
+      start_period: 240s
       retries: 20
 
   book-db:
-    image: mysql:8.0
+    image: postgres:16
+    command:
+      - postgres
+      - -c
+      - fsync=off
+      - -c
+      - synchronous_commit=off
+      - -c
+      - full_page_writes=off
     environment:
-      - MYSQL_DATABASE=book_db
-      - MYSQL_USER=book_user
-      - MYSQL_PASSWORD=book_pass
-      - MYSQL_ROOT_PASSWORD=book_root_pass
+      - POSTGRES_DB=book_db
+      - POSTGRES_USER=book_user
+      - POSTGRES_PASSWORD=book_pass
     ports:
-      - "33062:3306"
+      - "54362:5432"
     volumes:
-      - book_db_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pbook_root_pass"]
-      interval: 10s
-      timeout: 5s
-      retries: 20
+      - book_pg_db_data:/var/lib/postgresql/data
 
   cart-db:
-    image: mysql:8.0
+    image: postgres:16
+    command:
+      - postgres
+      - -c
+      - fsync=off
+      - -c
+      - synchronous_commit=off
+      - -c
+      - full_page_writes=off
     environment:
-      - MYSQL_DATABASE=cart_db
-      - MYSQL_USER=cart_user
-      - MYSQL_PASSWORD=cart_pass
-      - MYSQL_ROOT_PASSWORD=cart_root_pass
+      - POSTGRES_DB=cart_db
+      - POSTGRES_USER=cart_user
+      - POSTGRES_PASSWORD=cart_pass
     ports:
-      - "33063:3306"
+      - "54363:5432"
     volumes:
-      - cart_db_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pcart_root_pass"]
-      interval: 10s
-      timeout: 5s
-      retries: 20
+      - cart_pg_db_data:/var/lib/postgresql/data
 
   order-db:
-    image: mysql:8.0
+    image: postgres:16
+    command:
+      - postgres
+      - -c
+      - fsync=off
+      - -c
+      - synchronous_commit=off
+      - -c
+      - full_page_writes=off
     environment:
-      - MYSQL_DATABASE=order_db
-      - MYSQL_USER=order_user
-      - MYSQL_PASSWORD=order_pass
-      - MYSQL_ROOT_PASSWORD=order_root_pass
+      - POSTGRES_DB=order_db
+      - POSTGRES_USER=order_user
+      - POSTGRES_PASSWORD=order_pass
     ports:
-      - "33064:3306"
+      - "54364:5432"
     volumes:
-      - order_db_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-porder_root_pass"]
-      interval: 10s
-      timeout: 5s
-      retries: 20
+      - order_pg_db_data:/var/lib/postgresql/data
 
   pay-db:
-    image: mysql:8.0
+    image: postgres:16
+    command:
+      - postgres
+      - -c
+      - fsync=off
+      - -c
+      - synchronous_commit=off
+      - -c
+      - full_page_writes=off
     environment:
-      - MYSQL_DATABASE=pay_db
-      - MYSQL_USER=pay_user
-      - MYSQL_PASSWORD=pay_pass
-      - MYSQL_ROOT_PASSWORD=pay_root_pass
+      - POSTGRES_DB=pay_db
+      - POSTGRES_USER=pay_user
+      - POSTGRES_PASSWORD=pay_pass
     ports:
-      - "33065:3306"
+      - "54365:5432"
     volumes:
-      - pay_db_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ppay_root_pass"]
-      interval: 10s
-      timeout: 5s
-      retries: 20
+      - pay_pg_db_data:/var/lib/postgresql/data
 
   ship-db:
-    image: mysql:8.0
+    image: postgres:16
+    command:
+      - postgres
+      - -c
+      - fsync=off
+      - -c
+      - synchronous_commit=off
+      - -c
+      - full_page_writes=off
     environment:
-      - MYSQL_DATABASE=ship_db
-      - MYSQL_USER=ship_user
-      - MYSQL_PASSWORD=ship_pass
-      - MYSQL_ROOT_PASSWORD=ship_root_pass
+      - POSTGRES_DB=ship_db
+      - POSTGRES_USER=ship_user
+      - POSTGRES_PASSWORD=ship_pass
     ports:
-      - "33066:3306"
+      - "54366:5432"
     volumes:
-      - ship_db_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pship_root_pass"]
-      interval: 10s
-      timeout: 5s
-      retries: 20
+      - ship_pg_db_data:/var/lib/postgresql/data
 
   comment-rate-db:
-    image: mysql:8.0
+    image: postgres:16
+    command:
+      - postgres
+      - -c
+      - fsync=off
+      - -c
+      - synchronous_commit=off
+      - -c
+      - full_page_writes=off
     environment:
-      - MYSQL_DATABASE=comment_rate_db
-      - MYSQL_USER=comment_rate_user
-      - MYSQL_PASSWORD=comment_rate_pass
-      - MYSQL_ROOT_PASSWORD=comment_rate_root_pass
+      - POSTGRES_DB=comment_rate_db
+      - POSTGRES_USER=comment_rate_user
+      - POSTGRES_PASSWORD=comment_rate_pass
     ports:
-      - "33067:3306"
+      - "54367:5432"
     volumes:
-      - comment_rate_db_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pcomment_rate_root_pass"]
-      interval: 10s
-      timeout: 5s
-      retries: 20
+      - comment_rate_pg_db_data:/var/lib/postgresql/data
 
   recommender-db:
-    image: mysql:8.0
+    image: postgres:16
+    command:
+      - postgres
+      - -c
+      - fsync=off
+      - -c
+      - synchronous_commit=off
+      - -c
+      - full_page_writes=off
     environment:
-      - MYSQL_DATABASE=recommender_db
-      - MYSQL_USER=recommender_user
-      - MYSQL_PASSWORD=recommender_pass
-      - MYSQL_ROOT_PASSWORD=recommender_root_pass
+      - POSTGRES_DB=recommender_db
+      - POSTGRES_USER=recommender_user
+      - POSTGRES_PASSWORD=recommender_pass
     ports:
-      - "33068:3306"
+      - "54368:5432"
     volumes:
-      - recommender_db_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-precommender_root_pass"]
-      interval: 10s
-      timeout: 5s
-      retries: 20
+      - recommender_pg_db_data:/var/lib/postgresql/data
 
   staff-db:
     image: mysql:8.0
@@ -145,165 +160,292 @@ services:
     ports:
       - "33069:3306"
     volumes:
-      - staff_db_data:/var/lib/mysql
+      - staff_mysql_db_data_v2:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pstaff_root_pass"]
       interval: 10s
       timeout: 5s
+      start_period: 240s
       retries: 20
 
   manager-db:
-    image: mysql:8.0
+    image: postgres:16
+    command:
+      - postgres
+      - -c
+      - fsync=off
+      - -c
+      - synchronous_commit=off
+      - -c
+      - full_page_writes=off
     environment:
-      - MYSQL_DATABASE=manager_db
-      - MYSQL_USER=manager_user
-      - MYSQL_PASSWORD=manager_pass
-      - MYSQL_ROOT_PASSWORD=manager_root_pass
+      - POSTGRES_DB=manager_db
+      - POSTGRES_USER=manager_user
+      - POSTGRES_PASSWORD=manager_pass
     ports:
-      - "33070:3306"
+      - "54370:5432"
     volumes:
-      - manager_db_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pmanager_root_pass"]
-      interval: 10s
-      timeout: 5s
-      retries: 20
+      - manager_pg_db_data:/var/lib/postgresql/data
 
   catalog-db:
-    image: mysql:8.0
+    image: postgres:16
+    command:
+      - postgres
+      - -c
+      - fsync=off
+      - -c
+      - synchronous_commit=off
+      - -c
+      - full_page_writes=off
     environment:
-      - MYSQL_DATABASE=catalog_db
-      - MYSQL_USER=catalog_user
-      - MYSQL_PASSWORD=catalog_pass
-      - MYSQL_ROOT_PASSWORD=catalog_root_pass
+      - POSTGRES_DB=catalog_db
+      - POSTGRES_USER=catalog_user
+      - POSTGRES_PASSWORD=catalog_pass
     ports:
-      - "33071:3306"
+      - "54371:5432"
     volumes:
-      - catalog_db_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pcatalog_root_pass"]
-      interval: 10s
-      timeout: 5s
-      retries: 20
+      - catalog_pg_db_data:/var/lib/postgresql/data
 
-  gateway-db:
+  auth-db:
     image: mysql:8.0
     environment:
-      - MYSQL_DATABASE=gateway_db
-      - MYSQL_USER=gateway_user
-      - MYSQL_PASSWORD=gateway_pass
-      - MYSQL_ROOT_PASSWORD=gateway_root_pass
+      - MYSQL_DATABASE=auth_db
+      - MYSQL_USER=auth_user
+      - MYSQL_PASSWORD=auth_pass
+      - MYSQL_ROOT_PASSWORD=auth_root_pass
     ports:
       - "33072:3306"
     volumes:
-      - gateway_db_data:/var/lib/mysql
+      - auth_mysql_db_data_v2:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pgateway_root_pass"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pauth_root_pass"]
       interval: 10s
       timeout: 5s
+      start_period: 240s
       retries: 20
 
   customer-service:
     build: ./customer-service
     ports:
       - "8001:8000"
+    command: >-
+      sh -c 'if [ -n "$$DATABASE_URL" ]; then
+      until python -c "import os; from urllib.parse import urlparse; import pymysql;
+      url = urlparse(os.environ[\"DATABASE_URL\"]);
+      pymysql.connect(host=url.hostname, port=url.port, user=url.username,
+      password=url.password, database=url.path.lstrip(\"/\")).close()"; do
+      echo "Waiting for customer-db...";
+      sleep 3;
+      done;
+      fi;
+      python manage.py migrate --no-input &&
+      python manage.py runserver 0.0.0.0:8000'
+    restart: on-failure
     environment:
+      - AUTH_SERVICE_URL=http://auth-service:8000
       - SECRET_KEY=customer-secret-key
+      - INTERNAL_SERVICE_TOKEN=bookstore-internal-token
       - CART_SERVICE_URL=http://cart-service:8000
-      - DATABASE_URL=mysql://customer_user:customer_pass@customer-db:3306/customer_db
+      - DATABASE_URL=${CUSTOMER_DATABASE_URL:-}
     depends_on:
-      customer-db:
-        condition: service_healthy
+      - customer-db
 
   book-service:
     build: ./book-service
     ports:
       - "8002:8000"
+    command: >-
+      sh -c 'if [ -n "$$DATABASE_URL" ]; then
+      until python -c "import os; from urllib.parse import urlparse; import psycopg;
+      url = urlparse(os.environ[\"DATABASE_URL\"]);
+      psycopg.connect(host=url.hostname, port=url.port, user=url.username,
+      password=url.password, dbname=url.path.lstrip(\"/\")).close()"; do
+      echo "Waiting for book-db...";
+      sleep 3;
+      done;
+      fi;
+      python manage.py migrate --no-input &&
+      python manage.py runserver 0.0.0.0:8000'
+    restart: on-failure
     environment:
+      - AUTH_SERVICE_URL=http://auth-service:8000
+      - INTERNAL_SERVICE_TOKEN=bookstore-internal-token
       - SECRET_KEY=book-secret-key
-      - DATABASE_URL=mysql://book_user:book_pass@book-db:3306/book_db
+      - DATABASE_URL=${BOOK_DATABASE_URL:-}
     depends_on:
-      book-db:
-        condition: service_healthy
+      - book-db
 
   cart-service:
     build: ./cart-service
     ports:
       - "8003:8000"
+    command: >-
+      sh -c 'until python -c "import os; from urllib.parse import urlparse; import psycopg;
+      url = urlparse(os.environ[\"DATABASE_URL\"]);
+      psycopg.connect(host=url.hostname, port=url.port, user=url.username,
+      password=url.password, dbname=url.path.lstrip(\"/\")).close()"; do
+      echo "Waiting for cart-db...";
+      sleep 3;
+      done;
+      python manage.py migrate --no-input &&
+      python manage.py runserver 0.0.0.0:8000'
+    restart: on-failure
     environment:
+      - AUTH_SERVICE_URL=http://auth-service:8000
       - SECRET_KEY=cart-secret-key
+      - INTERNAL_SERVICE_TOKEN=bookstore-internal-token
       - BOOK_SERVICE_URL=http://book-service:8000
-      - DATABASE_URL=mysql://cart_user:cart_pass@cart-db:3306/cart_db
+      - DATABASE_URL=postgresql://cart_user:cart_pass@cart-db:5432/cart_db
     depends_on:
-      cart-db:
-        condition: service_healthy
+      - cart-db
 
   order-service:
     build: ./order-service
     ports:
       - "8004:8000"
+    command: >-
+      sh -c 'until python -c "import os; from urllib.parse import urlparse; import psycopg;
+      url = urlparse(os.environ[\"DATABASE_URL\"]);
+      psycopg.connect(host=url.hostname, port=url.port, user=url.username,
+      password=url.password, dbname=url.path.lstrip(\"/\")).close()"; do
+      echo "Waiting for order-db...";
+      sleep 3;
+      done;
+      python manage.py migrate --no-input &&
+      python manage.py runserver 0.0.0.0:8000'
+    restart: on-failure
     environment:
+      - AUTH_SERVICE_URL=http://auth-service:8000
       - SECRET_KEY=order-secret-key
+      - INTERNAL_SERVICE_TOKEN=bookstore-internal-token
       - PAY_SERVICE_URL=http://pay-service:8000
       - SHIP_SERVICE_URL=http://ship-service:8000
-      - DATABASE_URL=mysql://order_user:order_pass@order-db:3306/order_db
+      - DATABASE_URL=postgresql://order_user:order_pass@order-db:5432/order_db
     depends_on:
-      order-db:
-        condition: service_healthy
+      - order-db
 
   pay-service:
     build: ./pay-service
     ports:
       - "8005:8000"
+    command: >-
+      sh -c 'until python -c "import os; from urllib.parse import urlparse; import psycopg;
+      url = urlparse(os.environ[\"DATABASE_URL\"]);
+      psycopg.connect(host=url.hostname, port=url.port, user=url.username,
+      password=url.password, dbname=url.path.lstrip(\"/\")).close()"; do
+      echo "Waiting for pay-db...";
+      sleep 3;
+      done;
+      python manage.py migrate --no-input &&
+      python manage.py runserver 0.0.0.0:8000'
+    restart: on-failure
     environment:
+      - AUTH_SERVICE_URL=http://auth-service:8000
+      - ORDER_SERVICE_URL=http://order-service:8000
       - SECRET_KEY=pay-secret-key
-      - DATABASE_URL=mysql://pay_user:pay_pass@pay-db:3306/pay_db
+      - INTERNAL_SERVICE_TOKEN=bookstore-internal-token
+      - DATABASE_URL=postgresql://pay_user:pay_pass@pay-db:5432/pay_db
     depends_on:
-      pay-db:
-        condition: service_healthy
+      - pay-db
 
   ship-service:
     build: ./ship-service
     ports:
       - "8006:8000"
+    command: >-
+      sh -c 'until python -c "import os; from urllib.parse import urlparse; import psycopg;
+      url = urlparse(os.environ[\"DATABASE_URL\"]);
+      psycopg.connect(host=url.hostname, port=url.port, user=url.username,
+      password=url.password, dbname=url.path.lstrip(\"/\")).close()"; do
+      echo "Waiting for ship-db...";
+      sleep 3;
+      done;
+      python manage.py migrate --no-input &&
+      python manage.py runserver 0.0.0.0:8000'
+    restart: on-failure
     environment:
+      - AUTH_SERVICE_URL=http://auth-service:8000
+      - ORDER_SERVICE_URL=http://order-service:8000
       - SECRET_KEY=ship-secret-key
-      - DATABASE_URL=mysql://ship_user:ship_pass@ship-db:3306/ship_db
+      - INTERNAL_SERVICE_TOKEN=bookstore-internal-token
+      - DATABASE_URL=postgresql://ship_user:ship_pass@ship-db:5432/ship_db
     depends_on:
-      ship-db:
-        condition: service_healthy
+      - ship-db
 
   comment-rate-service:
     build: ./comment-rate-service
     ports:
       - "8007:8000"
+    command: >-
+      sh -c 'until python -c "import os; from urllib.parse import urlparse; import psycopg;
+      url = urlparse(os.environ[\"DATABASE_URL\"]);
+      psycopg.connect(host=url.hostname, port=url.port, user=url.username,
+      password=url.password, dbname=url.path.lstrip(\"/\")).close()"; do
+      echo "Waiting for comment-rate-db...";
+      sleep 3;
+      done;
+      python manage.py migrate --no-input &&
+      python manage.py runserver 0.0.0.0:8000'
+    restart: on-failure
     environment:
+      - AUTH_SERVICE_URL=http://auth-service:8000
       - SECRET_KEY=comment-rate-secret-key
-      - DATABASE_URL=mysql://comment_rate_user:comment_rate_pass@comment-rate-db:3306/comment_rate_db
+      - INTERNAL_SERVICE_TOKEN=bookstore-internal-token
+      - DATABASE_URL=postgresql://comment_rate_user:comment_rate_pass@comment-rate-db:5432/comment_rate_db
     depends_on:
-      comment-rate-db:
-        condition: service_healthy
+      - comment-rate-db
 
   recommender-ai-service:
     build: ./recommender-ai-service
     ports:
       - "8008:8000"
+    command: >-
+      sh -c 'if [ -n "$$DATABASE_URL" ]; then
+      until python -c "import os; from urllib.parse import urlparse; import psycopg;
+      url = urlparse(os.environ[\"DATABASE_URL\"]);
+      psycopg.connect(host=url.hostname, port=url.port, user=url.username,
+      password=url.password, dbname=url.path.lstrip(\"/\")).close()"; do
+      echo "Waiting for recommender-db...";
+      sleep 3;
+      done;
+      fi;
+      python manage.py migrate --no-input &&
+      python manage.py runserver 0.0.0.0:8000'
+    restart: on-failure
     environment:
+      - AUTH_SERVICE_URL=http://auth-service:8000
       - SECRET_KEY=recommender-secret-key
+      - INTERNAL_SERVICE_TOKEN=bookstore-internal-token
       - ORDER_SERVICE_URL=http://order-service:8000
       - COMMENT_RATE_SERVICE_URL=http://comment-rate-service:8000
       - BOOK_SERVICE_URL=http://book-service:8000
-      - DATABASE_URL=mysql://recommender_user:recommender_pass@recommender-db:3306/recommender_db
+      - CATALOG_SERVICE_URL=http://catalog-service:8000
+      - DATABASE_URL=${RECOMMENDER_DATABASE_URL:-}
+      - RECOMMENDER_DATA_DIR=/app/runtime_data
+      - VECTOR_STORE_PATH=/app/runtime_data/vectorstore
+      - CEREBRAS_API_KEY=${CEREBRAS_API_KEY:-}
+      - CEREBRAS_PRIMARY_MODEL=${CEREBRAS_PRIMARY_MODEL:-qwen-3-235b-a22b-instruct-2507}
+      - CEREBRAS_FALLBACK_MODEL=${CEREBRAS_FALLBACK_MODEL:-llama3.1-8b}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-tfidf-default}
+      - RAG_TOP_K=${RAG_TOP_K:-5}
+      - RECOMMENDATION_LIMIT=${RECOMMENDATION_LIMIT:-10}
+    volumes:
+      - recommender_runtime_data:/app/runtime_data
     depends_on:
-      recommender-db:
-        condition: service_healthy
+      - recommender-db
+      - order-service
+      - comment-rate-service
+      - book-service
+      - catalog-service
 
   staff-service:
     build: ./staff-service
     ports:
       - "8009:8000"
     environment:
+      - AUTH_SERVICE_URL=http://auth-service:8000
       - SECRET_KEY=staff-secret-key
+      - INTERNAL_SERVICE_TOKEN=bookstore-internal-token
       - DATABASE_URL=mysql://staff_user:staff_pass@staff-db:3306/staff_db
     depends_on:
       staff-db:
@@ -313,75 +455,130 @@ services:
     build: ./manager-service
     ports:
       - "8010:8000"
+    command: >-
+      sh -c 'until python -c "import os; from urllib.parse import urlparse; import psycopg;
+      url = urlparse(os.environ[\"DATABASE_URL\"]);
+      psycopg.connect(host=url.hostname, port=url.port, user=url.username,
+      password=url.password, dbname=url.path.lstrip(\"/\")).close()"; do
+      echo "Waiting for manager-db...";
+      sleep 3;
+      done;
+      python manage.py migrate --no-input &&
+      python manage.py runserver 0.0.0.0:8000'
+    restart: on-failure
     environment:
+      - AUTH_SERVICE_URL=http://auth-service:8000
+      - ORDER_SERVICE_URL=http://order-service:8000
+      - PAY_SERVICE_URL=http://pay-service:8000
+      - SHIP_SERVICE_URL=http://ship-service:8000
       - SECRET_KEY=manager-secret-key
-      - DATABASE_URL=mysql://manager_user:manager_pass@manager-db:3306/manager_db
+      - INTERNAL_SERVICE_TOKEN=bookstore-internal-token
+      - DATABASE_URL=postgresql://manager_user:manager_pass@manager-db:5432/manager_db
     depends_on:
-      manager-db:
-        condition: service_healthy
+      - manager-db
 
   catalog-service:
     build: ./catalog-service
     ports:
       - "8011:8000"
+    command: >-
+      sh -c 'if [ -n "$$DATABASE_URL" ]; then
+      until python -c "import os; from urllib.parse import urlparse; import psycopg;
+      url = urlparse(os.environ[\"DATABASE_URL\"]);
+      psycopg.connect(host=url.hostname, port=url.port, user=url.username,
+      password=url.password, dbname=url.path.lstrip(\"/\")).close()"; do
+      echo "Waiting for catalog-db...";
+      sleep 3;
+      done;
+      fi;
+      python manage.py migrate --no-input &&
+      python manage.py runserver 0.0.0.0:8000'
+    restart: on-failure
     environment:
+      - AUTH_SERVICE_URL=http://auth-service:8000
       - SECRET_KEY=catalog-secret-key
-      - DATABASE_URL=mysql://catalog_user:catalog_pass@catalog-db:3306/catalog_db
+      - INTERNAL_SERVICE_TOKEN=bookstore-internal-token
+      - DATABASE_URL=${CATALOG_DATABASE_URL:-}
     depends_on:
-      catalog-db:
-        condition: service_healthy
+      - catalog-db
 
-  api-gateway:
-    build: ./api-gateway
+  auth-service:
+    build: ./auth-service
     ports:
-      - "8080:8000"
+      - "8012:8000"
+    command: >-
+      sh -c 'if [ -n "$$DATABASE_URL" ]; then
+      until python -c "import os; from urllib.parse import urlparse; import pymysql;
+      url = urlparse(os.environ[\"DATABASE_URL\"]);
+      pymysql.connect(host=url.hostname, port=url.port, user=url.username,
+      password=url.password, database=url.path.lstrip(\"/\")).close()"; do
+      echo "Waiting for auth-db...";
+      sleep 3;
+      done;
+      fi;
+      python manage.py migrate --no-input &&
+      python manage.py runserver 0.0.0.0:8000'
+    restart: on-failure
     environment:
-      - SECRET_KEY=gateway-secret-key
-      - BOOK_SERVICE_URL=http://book-service:8000
+      - INTERNAL_SERVICE_TOKEN=bookstore-internal-token
+      - SECRET_KEY=auth-secret-key
       - CUSTOMER_SERVICE_URL=http://customer-service:8000
-      - CART_SERVICE_URL=http://cart-service:8000
-      - ORDER_SERVICE_URL=http://order-service:8000
       - STAFF_SERVICE_URL=http://staff-service:8000
-      - CATALOG_SERVICE_URL=http://catalog-service:8000
-      - COMMENT_RATE_SERVICE_URL=http://comment-rate-service:8000
-      - RECOMMENDER_SERVICE_URL=http://recommender-ai-service:8000
-      - DATABASE_URL=mysql://gateway_user:gateway_pass@gateway-db:3306/gateway_db
+      - MANAGER_SERVICE_URL=http://manager-service:8000
+      - AUTH_TOKEN_MAX_AGE_SECONDS=86400
+      - BOOTSTRAP_MANAGER_NAME=System Manager
+      - BOOTSTRAP_MANAGER_EMAIL=manager@example.com
+      - BOOTSTRAP_MANAGER_PASSWORD=manager123
+      - DATABASE_URL=${AUTH_DATABASE_URL:-}
     depends_on:
-      customer-service:
-        condition: service_started
-      book-service:
-        condition: service_started
-      cart-service:
-        condition: service_started
-      order-service:
-        condition: service_started
-      pay-service:
-        condition: service_started
-      ship-service:
-        condition: service_started
-      comment-rate-service:
-        condition: service_started
-      recommender-ai-service:
-        condition: service_started
-      staff-service:
-        condition: service_started
-      manager-service:
-        condition: service_started
-      catalog-service:
-        condition: service_started
-      gateway-db:
-        condition: service_healthy
+      - auth-db
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8000:8000"
+    environment:
+      - VITE_PROXY_AUTH_TARGET=http://auth-service:8000
+      - VITE_PROXY_BOOKS_TARGET=http://book-service:8000
+      - VITE_PROXY_CUSTOMERS_TARGET=http://customer-service:8000
+      - VITE_PROXY_CARTS_TARGET=http://cart-service:8000
+      - VITE_PROXY_ORDERS_TARGET=http://order-service:8000
+      - VITE_PROXY_PAYMENTS_TARGET=http://pay-service:8000
+      - VITE_PROXY_SHIPMENTS_TARGET=http://ship-service:8000
+      - VITE_PROXY_STAFF_TARGET=http://staff-service:8000
+      - VITE_PROXY_MANAGERS_TARGET=http://manager-service:8000
+      - VITE_PROXY_CATALOG_TARGET=http://catalog-service:8000
+      - VITE_PROXY_REVIEWS_TARGET=http://comment-rate-service:8000
+      - VITE_PROXY_AI_TARGET=http://recommender-ai-service:8000
+      - VITE_PROXY_RECOMMENDATIONS_TARGET=http://recommender-ai-service:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - auth-service
+      - book-service
+      - customer-service
+      - cart-service
+      - order-service
+      - pay-service
+      - ship-service
+      - comment-rate-service
+      - recommender-ai-service
+      - staff-service
+      - manager-service
+      - catalog-service
 
 volumes:
-  customer_db_data:
-  book_db_data:
-  cart_db_data:
-  order_db_data:
-  pay_db_data:
-  ship_db_data:
-  comment_rate_db_data:
-  recommender_db_data:
-  staff_db_data:
-  manager_db_data:
-  catalog_db_data:
-  gateway_db_data:
+  customer_mysql_db_data_v2:
+  book_pg_db_data:
+  cart_pg_db_data:
+  order_pg_db_data:
+  pay_pg_db_data:
+  ship_pg_db_data:
+  comment_rate_pg_db_data:
+  recommender_pg_db_data:
+  recommender_runtime_data:
+  staff_mysql_db_data_v2:
+  manager_pg_db_data:
+  catalog_pg_db_data:
+  auth_mysql_db_data_v2:

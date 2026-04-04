@@ -1,4 +1,7 @@
 from django.test import Client, TestCase
+from unittest.mock import patch
+
+INTERNAL_HEADERS = {"HTTP_X_INTERNAL_TOKEN": "bookstore-internal-token"}
 
 
 class PaymentApiTests(TestCase):
@@ -12,6 +15,7 @@ class PaymentApiTests(TestCase):
             "/payments/reserve/",
             data={"order_id": 1, "amount": "99.50", "method": "CARD"},
             content_type="application/json",
+            **INTERNAL_HEADERS,
         )
 
         self.assertEqual(response.status_code, 201)
@@ -22,9 +26,35 @@ class PaymentApiTests(TestCase):
             "/payments/reserve/",
             data={"order_id": 2, "amount": "10.00", "method": "COD"},
             content_type="application/json",
+            **INTERNAL_HEADERS,
         ).json()
 
-        response = self.client.post(f"/payments/{created['id']}/confirm/")
+        response = self.client.post(
+            f"/payments/{created['id']}/confirm/",
+            **INTERNAL_HEADERS,
+        )
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "CONFIRMED")
+
+    def test_get_payment_by_order_customer_owner_returns_payments(self) -> None:
+        created = self.client.post(
+            "/payments/reserve/",
+            data={"order_id": 4, "amount": "44.00", "method": "CARD"},
+            content_type="application/json",
+            **INTERNAL_HEADERS,
+        ).json()
+
+        with (
+            patch("app.views._current_account") as current_account,
+            patch("app.views._require_order_owner_or_admin") as require_order_owner_or_admin,
+        ):
+            current_account.return_value = (
+                {"role": "CUSTOMER", "profile_id": 11, "permissions": ["view_orders"]},
+                None,
+            )
+            require_order_owner_or_admin.return_value = None
+            response = self.client.get("/payments/4/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()[0]["id"], created["id"])

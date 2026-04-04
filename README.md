@@ -1,7 +1,11 @@
 # BookStore Microservice System
 
 Assignment 05 & 06 — Software Architecture and Design  
-Django REST Framework · Docker Compose · MySQL per service
+Django REST Framework · React · Docker Compose · MySQL per service
+
+The legacy Django-rendered frontend has been replaced by a React SPA in `frontend/`. The
+browser entrypoint now runs on port `8000` and proxies `/api/*` traffic to the backend
+microservices.
 
 ---
 
@@ -9,7 +13,7 @@ Django REST Framework · Docker Compose · MySQL per service
 
 | Service | Port | Responsibility |
 |---|---|---|
-| `api-gateway` | 8000 | Routing, auth validation, rate limiting |
+| `frontend` | 8000 | React SPA for customer, staff, and manager flows |
 | `customer-service` | 8001 | Customer registration, profile |
 | `book-service` | 8002 | Book CRUD, stock management |
 | `cart-service` | 8003 | Cart creation, cart items |
@@ -32,7 +36,11 @@ cd bookstore-microservice
 docker-compose up --build
 ```
 
-All services start with pre-applied migrations and are configured to use MySQL per service in `docker-compose.yml`.
+Open `http://localhost:8000` for the React frontend. Backend APIs remain exposed on their
+service ports for direct inspection and service-to-service verification.
+
+All services start with pre-applied migrations and are configured to use MySQL per service in
+`docker-compose.yml`.
 
 ### Seed demo data (recommended)
 
@@ -42,7 +50,8 @@ After all containers are healthy, run:
 python3 scripts/seed_data.py
 ```
 
-This seeds categories, books, customers, carts, orders, reviews, staff, and managers so the gateway UI has rich demo data.
+This seeds categories, books, customers, carts, orders, reviews, staff, and managers for local
+service testing.
 
 You can override target API URLs when your ports/domains differ:
 
@@ -61,29 +70,18 @@ python3 scripts/seed_data.py
 ## Architecture Overview
 
 ```
-Client (Browser / Mobile)
-        │
-        ▼
-  ┌─────────────┐
-  │ api-gateway │  :8000   ← routing, auth (JWT A06), rate limiting
-  └──────┬──────┘
-         │ REST
-   ┌─────┴──────────────────────────────┐
-   │                                    │
-   ▼                                    ▼
-customer-service                  book-service
-   │                                    │
-   │ POST /carts/                       │ GET /books/{id}/
-   ▼                                    ▼
-cart-service ──── GET /books/ ──► book-service
-   │
-   ▼  (A05: REST  |  A06: RabbitMQ/Kafka)
-order-service
-   ├──► pay-service
-   └──► ship-service
+The React frontend is the primary browser entrypoint. It runs as a Vite server and uses
+same-origin `/api/*` proxy routes to reach the backend services.
 
-comment-rate-service  (reads book-service, customer-service)
-recommender-ai-service (reads book-service, order history)
+frontend (React SPA, port 8000)
+customer-service
+book-service
+cart-service
+order-service
+pay-service
+ship-service
+comment-rate-service
+recommender-ai-service
 ```
 
 ---
@@ -127,8 +125,6 @@ This repository now runs MySQL per service (one DB container per microservice).
 | staff-service | `staff-db` | 33069 | `staff_db` | `staff_user` | `staff_pass` | `staff_root_pass` |
 | manager-service | `manager-db` | 33070 | `manager_db` | `manager_user` | `manager_pass` | `manager_root_pass` |
 | catalog-service | `catalog-db` | 33071 | `catalog_db` | `catalog_user` | `catalog_pass` | `catalog_root_pass` |
-| api-gateway | `gateway-db` | 33072 | `gateway_db` | `gateway_user` | `gateway_pass` | `gateway_root_pass` |
-
 Example login from host machine:
 
 ```bash
@@ -156,13 +152,6 @@ bookstore-microservice/
 ├── staff-service/
 ├── manager-service/
 ├── catalog-service/
-├── api-gateway/
-│   ├── gateway/
-│   │   ├── views.py             # proxy views
-│   │   └── templates/
-│   │       ├── books.html
-│   │       └── cart.html
-│   └── Dockerfile
 └── docker-compose.yml
 ```
 
@@ -185,5 +174,5 @@ bookstore-microservice/
 | JWT Auth | `djangorestframework-simplejwt` |
 | Saga orchestration | Choreography via RabbitMQ |
 | Event bus | RabbitMQ (`pika`) or Kafka (`confluent-kafka`) |
-| API Gateway auth | Token validation middleware |
+| Browser entrypoint | React + Vite (`frontend/`) |
 | Observability | `/health/`, `/metrics/` endpoints + centralized logging |

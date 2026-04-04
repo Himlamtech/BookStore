@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>The Modern Ledger | System Workflow Monitor</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&amp;family=Manrope:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface": "#fff9ef",
+                    "on-background": "#1d1b16",
+                    "error": "#ba1a1a",
+                    "surface-dim": "#dfd9d1",
+                    "inverse-surface": "#32302a",
+                    "surface-container-lowest": "#ffffff",
+                    "surface-container": "#f3ede4",
+                    "secondary-fixed": "#d7e4f2",
+                    "on-tertiary-container": "#ffc16f",
+                    "surface-variant": "#e7e2d9",
+                    "inverse-primary": "#fbb793",
+                    "on-error": "#ffffff",
+                    "on-primary-container": "#ffbe9b",
+                    "primary-fixed-dim": "#fbb793",
+                    "tertiary": "#5a3800",
+                    "primary-fixed": "#ffdbca",
+                    "outline": "#84746c",
+                    "on-tertiary-fixed-variant": "#643f00",
+                    "error-container": "#ffdad6",
+                    "surface-container-highest": "#e7e2d9",
+                    "secondary-fixed-dim": "#bbc8d6",
+                    "on-primary": "#ffffff",
+                    "tertiary-fixed": "#ffddb6",
+                    "tertiary-fixed-dim": "#fbba63",
+                    "on-primary-fixed-variant": "#693b1f",
+                    "primary-container": "#7c4a2d",
+                    "on-secondary-fixed-variant": "#3c4853",
+                    "primary": "#603318",
+                    "on-secondary-fixed": "#111d27",
+                    "on-primary-fixed": "#331200",
+                    "background": "#fff9ef",
+                    "surface-container-low": "#f9f3ea",
+                    "on-secondary": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "tertiary-container": "#794d00",
+                    "on-tertiary": "#ffffff",
+                    "on-surface": "#1d1b16",
+                    "secondary-container": "#d7e4f2",
+                    "inverse-on-surface": "#f6f0e7",
+                    "on-secondary-container": "#5a6672",
+                    "surface-tint": "#855234",
+                    "on-tertiary-fixed": "#2a1800",
+                    "on-surface-variant": "#52443d",
+                    "outline-variant": "#d7c2b9",
+                    "surface-bright": "#fff9ef",
+                    "secondary": "#54606b",
+                    "surface-container-high": "#ede7df"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "1.0rem",
+                    "xl": "1.0rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Noto Serif"],
+                    "body": ["Manrope"],
+                    "label": ["Manrope"],
+                    "mono": ["IBM Plex Mono"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Manrope', sans-serif; }
+        .font-noto-serif { font-family: 'Noto Serif', serif; }
+        .font-manrope { font-family: 'Manrope', sans-serif; }
+        .font-mono { font-family: 'IBM Plex Mono', monospace; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+</head>
+<body class="bg-background text-on-surface antialiased">
+<!-- SideNavBar (Authority: JSON Mapping) -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-[#F9F3EA] flex flex-col py-8 px-6 gap-8 z-50">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center text-white">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">auto_stories</span>
+</div>
+<div>
+<h2 class="font-noto-serif text-lg text-[#1F1A17]">The Curator</h2>
+<p class="font-manrope uppercase tracking-widest text-[10px] text-[#1F1A17]/40">Premium Management</p>
+</div>
+</div>
+<nav class="flex flex-col gap-2">
+<a class="flex items-center gap-4 px-4 py-3 rounded-xl translate-x-1 transition-transform text-[#1F1A17]/40 hover:bg-[#EDE7DF] hover:text-[#1F1A17]" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-manrope uppercase tracking-widest text-[10px]">Dashboard</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-xl translate-x-1 transition-transform text-[#1F1A17]/40 hover:bg-[#EDE7DF] hover:text-[#1F1A17]" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-manrope uppercase tracking-widest text-[10px]">Customer History</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-xl translate-x-1 transition-transform text-[#1F1A17]/40 hover:bg-[#EDE7DF] hover:text-[#1F1A17]" href="#">
+<span class="material-symbols-outlined">rate_review</span>
+<span class="font-manrope uppercase tracking-widest text-[10px]">Reviews</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-xl translate-x-1 transition-transform text-[#1F1A17]/40 hover:bg-[#EDE7DF] hover:text-[#1F1A17]" href="#">
+<span class="material-symbols-outlined">filter_alt</span>
+<span class="font-manrope uppercase tracking-widest text-[10px]">Funnels</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-xl translate-x-1 transition-transform text-[#7C4A2D] font-bold" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">settings_heart</span>
+<span class="font-manrope uppercase tracking-widest text-[10px]">System Health</span>
+</a>
+</nav>
+<div class="mt-auto flex flex-col gap-2">
+<button class="w-full py-4 bg-primary text-surface-container-lowest rounded-xl font-manrope font-bold uppercase tracking-widest text-xs hover:bg-primary-container transition-all">
+                New Entry
+            </button>
+<div class="pt-6 border-t border-outline-variant/20 flex flex-col gap-1">
+<a class="flex items-center gap-4 px-4 py-2 text-[#1F1A17]/40 hover:text-[#1F1A17] transition-colors" href="#">
+<span class="material-symbols-outlined">help_outline</span>
+<span class="font-manrope uppercase tracking-widest text-[10px]">Support</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-2 text-[#1F1A17]/40 hover:text-[#1F1A17] transition-colors" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-manrope uppercase tracking-widest text-[10px]">Archive</span>
+</a>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-64 min-h-screen">
+<!-- TopAppBar (Authority: JSON Mapping) -->
+<header class="fixed top-0 left-64 right-0 z-40 bg-[#F9F3EA] transition-colors duration-300">
+<div class="flex justify-between items-center px-12 py-6 max-w-[1920px] mx-auto">
+<div class="flex items-center gap-12">
+<h1 class="text-2xl font-bold font-noto-serif text-[#1F1A17]">The Modern Ledger</h1>
+<nav class="hidden md:flex gap-8">
+<a class="text-[#1F1A17]/60 font-medium font-manrope hover:text-[#7C4A2D] transition-colors" href="#">Inventory</a>
+<a class="text-[#1F1A17]/60 font-medium font-manrope hover:text-[#7C4A2D] transition-colors" href="#">Orders</a>
+<a class="text-[#1F1A17]/60 font-medium font-manrope hover:text-[#7C4A2D] transition-colors" href="#">Analytics</a>
+<a class="text-[#7C4A2D] font-bold font-manrope border-b-2 border-[#7C4A2D]" href="#">Workflows</a>
+</nav>
+</div>
+<div class="flex items-center gap-6">
+<button class="text-[#1F1A17]/60 hover:text-[#7C4A2D] transition-all active:opacity-80 scale-95">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-[#1F1A17]/60 hover:text-[#7C4A2D] transition-all active:opacity-80 scale-95">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="w-10 h-10 rounded-full overflow-hidden bg-surface-container-highest">
+<img alt="Manager Profile" class="w-full h-full object-cover" data-alt="professional portrait of a middle-aged male manager in a studio setting with warm lighting and soft neutral background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBhGEnLMoe34K_8_vjTneO1wVAImVpJi_PBft3cVMloY14Lh_b4lhXHrsypmAPEcg65gvpugwc8uu3aPr9By4vavNscBS-ep56pAt2b0fPjQYP8eVxf3WNuRRozDBu7LzavZsz_LOcEIM7LbOkONKzRqMlIpiP62pM9cJqYeBatnt0pk1go2kEfxFhlJuoqfs4TeWi5-RAG8vC43tIESCP-_oYXJgAfHSPIWgKYLjI3ftV1ngbw7xMmmx2PXjVSpzpMfMKXVYg8AK9"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Page Content -->
+<div class="pt-28 px-12 pb-12 max-w-[1920px] mx-auto">
+<!-- Page Header (Editorial Style) -->
+<div class="mb-12 flex justify-between items-end">
+<div class="max-w-2xl">
+<span class="font-manrope uppercase tracking-[0.2em] text-xs text-primary font-bold mb-4 block">System Control Tower</span>
+<h2 class="font-noto-serif italic text-5xl text-on-surface leading-tight">Service Orchestration &amp; <br/>Stock Integrity</h2>
+</div>
+<div class="flex gap-4">
+<div class="px-6 py-3 bg-surface-container-lowest border border-outline-variant/10 rounded-xl flex items-center gap-4">
+<div class="w-3 h-3 bg-amber-500 rounded-full animate-pulse"></div>
+<span class="font-mono text-sm font-medium">SYSTEM LOAD: 42%</span>
+</div>
+</div>
+</div>
+<!-- Main Layout Grid -->
+<div class="grid grid-cols-12 gap-8">
+<!-- Service Map (Control Mode - Asymmetric Layout) -->
+<div class="col-span-12 lg:col-span-8 space-y-8">
+<!-- Workflow Visualization -->
+<section class="bg-[#143A36] rounded-xl p-10 text-white overflow-hidden relative min-h-[500px]">
+<div class="relative z-10 flex flex-col h-full">
+<div class="flex justify-between items-start mb-16">
+<div>
+<h3 class="font-noto-serif text-2xl text-[#C58B39]">Operational Blueprint</h3>
+<p class="font-manrope text-sm opacity-60">Visualizing Order-to-Fulfillment pipeline</p>
+</div>
+<span class="font-mono text-xs py-1 px-3 border border-white/20 rounded-full">REALTIME MAPPING</span>
+</div>
+<!-- Interactive Map Elements -->
+<div class="flex-grow flex justify-between items-center relative">
+<!-- Connection Lines -->
+<svg class="absolute inset-0 w-full h-full opacity-20" preserveaspectratio="none">
+<path d="M100,100 C200,100 300,200 400,200" fill="none" stroke="#C58B39" stroke-width="2"></path>
+<path d="M400,200 C500,200 600,100 700,100" fill="none" stroke="#C58B39" stroke-width="2"></path>
+<path d="M400,200 C500,200 600,300 700,300" fill="none" stroke="#C58B39" stroke-width="2"></path>
+</svg>
+<!-- Service Nodes -->
+<div class="flex flex-col items-center gap-4 group">
+<div class="w-20 h-20 bg-surface-container-low/10 backdrop-blur-xl border border-white/10 rounded-2xl flex items-center justify-center transition-all hover:bg-[#C58B39] hover:text-[#143A36] cursor-pointer">
+<span class="material-symbols-outlined text-3xl">shopping_cart</span>
+</div>
+<span class="font-manrope text-xs font-bold tracking-widest uppercase">Order-Svc</span>
+</div>
+<div class="flex flex-col items-center gap-4">
+<div class="w-24 h-24 bg-surface-container-low/10 backdrop-blur-xl border border-white/20 rounded-2xl flex items-center justify-center relative">
+<span class="material-symbols-outlined text-4xl text-[#C58B39]">payments</span>
+<div class="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-[#143A36]"></div>
+</div>
+<span class="font-manrope text-xs font-bold tracking-widest uppercase">Pay-Svc</span>
+</div>
+<div class="flex flex-col gap-24">
+<div class="flex flex-col items-center gap-4">
+<div class="w-20 h-20 bg-surface-container-low/10 backdrop-blur-xl border border-white/10 rounded-2xl flex items-center justify-center transition-all hover:border-[#C58B39] cursor-pointer">
+<span class="material-symbols-outlined text-3xl">inventory_2</span>
+</div>
+<span class="font-manrope text-xs font-bold tracking-widest uppercase">Stock-Svc</span>
+</div>
+<div class="flex flex-col items-center gap-4">
+<div class="w-20 h-20 bg-surface-container-low/10 backdrop-blur-xl border border-white/10 rounded-2xl flex items-center justify-center transition-all hover:border-[#C58B39] cursor-pointer">
+<span class="material-symbols-outlined text-3xl">local_shipping</span>
+</div>
+<span class="font-manrope text-xs font-bold tracking-widest uppercase">Ship-Svc</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Background Texture -->
+<div class="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-white/5 to-transparent pointer-events-none"></div>
+</section>
+<!-- Status Cards & Failures -->
+<div class="grid grid-cols-2 gap-8">
+<article class="bg-surface-container-lowest p-8 rounded-xl flex flex-col justify-between min-h-[220px]">
+<div class="flex justify-between items-start">
+<div>
+<h4 class="font-noto-serif text-xl">Reserve Inventory</h4>
+<p class="text-on-surface-variant text-sm font-manrope">Locking stock for active sessions</p>
+</div>
+<span class="material-symbols-outlined text-primary">lock_clock</span>
+</div>
+<div class="mt-8">
+<div class="flex justify-between items-end mb-2">
+<span class="font-mono text-3xl font-bold">1,248</span>
+<span class="text-xs text-green-600 font-bold font-manrope">+12% vs last hr</span>
+</div>
+<div class="w-full h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary w-3/4"></div>
+</div>
+</div>
+</article>
+<article class="bg-surface-container-lowest p-8 rounded-xl flex flex-col justify-between min-h-[220px]">
+<div class="flex justify-between items-start">
+<div>
+<h4 class="font-noto-serif text-xl">Restore Protocol</h4>
+<p class="text-on-surface-variant text-sm font-manrope">Abandoned cart release flow</p>
+</div>
+<span class="material-symbols-outlined text-amber-600">refresh</span>
+</div>
+<div class="mt-8">
+<div class="flex justify-between items-end mb-2">
+<span class="font-mono text-3xl font-bold">342</span>
+<span class="text-xs text-on-surface-variant font-manrope">Processed (5m)</span>
+</div>
+<div class="w-full h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-amber-600 w-1/2"></div>
+</div>
+</div>
+</article>
+</div>
+</div>
+<!-- Right Rail: Event Logs & Retries -->
+<div class="col-span-12 lg:col-span-4 space-y-8">
+<!-- Event Stream (Tactile Table Style) -->
+<section class="bg-surface-container-low rounded-xl p-8 h-full flex flex-col">
+<div class="flex items-center justify-between mb-8">
+<h3 class="font-noto-serif text-xl">Live Event Stream</h3>
+<button class="text-primary text-sm font-bold uppercase tracking-widest">Clear Logs</button>
+</div>
+<div class="flex-grow space-y-4 overflow-y-auto pr-2 custom-scrollbar">
+<!-- Log Entry -->
+<div class="p-4 bg-surface-container-lowest rounded-lg border border-outline-variant/10 flex items-start gap-4 hover:border-primary/40 transition-colors">
+<div class="w-8 h-8 rounded bg-green-50 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-green-700 text-sm">check_circle</span>
+</div>
+<div>
+<p class="font-mono text-xs font-bold text-on-surface">STOCK_RESERVED</p>
+<p class="text-[11px] text-on-surface-variant font-manrope">OrderID: #LDG-8812 - "Moby Dick" Hardcover</p>
+<p class="text-[10px] text-primary/40 font-mono mt-1">12:44:01.023 ms</p>
+</div>
+</div>
+<!-- Log Entry -->
+<div class="p-4 bg-error-container/30 border border-error/10 rounded-lg flex items-start gap-4">
+<div class="w-8 h-8 rounded bg-error-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-error text-sm">warning</span>
+</div>
+<div>
+<p class="font-mono text-xs font-bold text-error">PAYMENT_TIMEOUT</p>
+<p class="text-[11px] text-on-surface-variant font-manrope">Gateway: Stripe_EU - Handshake failure</p>
+<p class="text-[10px] text-error/40 font-mono mt-1">12:43:55.912 ms</p>
+</div>
+</div>
+<!-- Log Entry -->
+<div class="p-4 bg-surface-container-lowest rounded-lg border border-outline-variant/10 flex items-start gap-4">
+<div class="w-8 h-8 rounded bg-primary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-sm">sync</span>
+</div>
+<div>
+<p class="font-mono text-xs font-bold text-on-surface">RETRY_TRIGGERED</p>
+<p class="text-[11px] text-on-surface-variant font-manrope">Ship-Svc connecting to DHL-Portal</p>
+<p class="text-[10px] text-primary/40 font-mono mt-1">12:43:12.441 ms</p>
+</div>
+</div>
+<!-- Log Entry -->
+<div class="p-4 bg-surface-container-lowest rounded-lg border border-outline-variant/10 flex items-start gap-4">
+<div class="w-8 h-8 rounded bg-green-50 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-green-700 text-sm">check_circle</span>
+</div>
+<div>
+<p class="font-mono text-xs font-bold text-on-surface">CACHE_PURGED</p>
+<p class="text-[11px] text-on-surface-variant font-manrope">Inventory-Service Global-TTL reset</p>
+<p class="text-[10px] text-primary/40 font-mono mt-1">12:42:08.112 ms</p>
+</div>
+</div>
+</div>
+<!-- Retry Panel -->
+<div class="mt-8 pt-8 border-t border-outline-variant/20">
+<div class="flex items-center justify-between mb-4">
+<span class="font-manrope uppercase tracking-widest text-[10px] font-bold text-on-surface-variant">Pending Retries (4)</span>
+<span class="px-2 py-0.5 bg-error text-white font-mono text-[10px] rounded">ACTION REQ</span>
+</div>
+<div class="space-y-3">
+<div class="flex items-center justify-between p-3 bg-surface-container-high rounded-lg">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-sm text-primary">forward_media</span>
+<span class="font-mono text-[11px]">JOB_772A</span>
+</div>
+<button class="bg-primary px-3 py-1 text-white text-[10px] rounded-lg hover:bg-primary-container transition-colors">Retry Now</button>
+</div>
+<div class="flex items-center justify-between p-3 bg-surface-container-high rounded-lg">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-sm text-primary">forward_media</span>
+<span class="font-mono text-[11px]">JOB_772B</span>
+</div>
+<button class="bg-primary px-3 py-1 text-white text-[10px] rounded-lg hover:bg-primary-container transition-colors">Retry Now</button>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+<!-- Bottom Bento Row (Analytics/Storytelling) -->
+<section class="mt-12 grid grid-cols-12 gap-8">
+<div class="col-span-12 md:col-span-4 bg-[#EDE7DF] rounded-xl p-8 relative overflow-hidden group">
+<h5 class="font-manrope uppercase tracking-[0.2em] text-[10px] font-bold text-primary mb-2">Efficiency Index</h5>
+<p class="font-noto-serif text-3xl mb-6">99.8% Success</p>
+<div class="flex items-baseline gap-2">
+<span class="font-mono text-lg font-bold text-on-surface">Avg Latency: 22ms</span>
+</div>
+<div class="absolute bottom-[-20%] right-[-10%] opacity-10 group-hover:scale-110 transition-transform duration-700">
+<span class="material-symbols-outlined text-[160px]">insights</span>
+</div>
+</div>
+<div class="col-span-12 md:col-span-8 bg-surface-container-lowest rounded-xl p-8 flex items-center justify-between">
+<div class="max-w-md">
+<h5 class="font-noto-serif text-2xl mb-2">Automated Restoration</h5>
+<p class="font-manrope text-sm text-on-surface-variant">Systems have autonomously returned <span class="font-bold text-primary">42 books</span> to inventory in the last 24 hours from expired sessions.</p>
+</div>
+<div class="flex gap-4">
+<div class="w-12 h-12 bg-surface-container-high rounded-full flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">settings_backup_restore</span>
+</div>
+<div class="w-12 h-12 bg-surface-container-high rounded-full flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">analytics</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Contextual FAB (Hidden as per requirement for specific pages, but if shown follows rules) -->
+<!-- Suppression Logic: Suppressed on System Health / Admin focused task pages to keep focus -->
+</body></html>

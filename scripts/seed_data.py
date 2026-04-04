@@ -12,6 +12,10 @@ import urllib.request
 from typing import Any
 
 RANDOM = random.Random(20260316)
+INTERNAL_SERVICE_TOKEN = os.environ.get(
+    "INTERNAL_SERVICE_TOKEN",
+    "bookstore-internal-token",
+).strip()
 
 SERVICES = {
     "book": os.environ.get("BOOK_API_URL", "http://localhost:8002"),
@@ -42,6 +46,8 @@ def request_json(url: str, method: str = "GET", payload: dict[str, Any] | None =
     """Send JSON request and parse JSON response."""
     data = None
     headers = {"Content-Type": "application/json"}
+    if INTERNAL_SERVICE_TOKEN:
+        headers["X-Internal-Token"] = INTERNAL_SERVICE_TOKEN
     if payload is not None:
         data = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
@@ -134,9 +140,16 @@ def seed_books(categories: list[dict[str, Any]]) -> list[dict[str, Any]]:
     while len(books) < TARGETS["books"]:
         index = len(books) % len(titles)
         cat = RANDOM.choice(categories) if categories else None
+        category_name = cat.get("name", "General") if cat else "General"
+        title = f"{titles[index]} #{len(books) + 1}"
         payload = {
-            "title": f"{titles[index]} #{len(books) + 1}",
+            "title": title,
             "author": f"Author {RANDOM.randint(1, 40)}",
+            "summary": (
+                f"{title} is a {category_name.lower()} title for bookstore readers. "
+                f"It focuses on practical lessons, modern ideas, and actionable insights "
+                f"that can help readers apply the topic quickly."
+            ),
             "price": str(round(RANDOM.uniform(8, 60), 2)),
             "stock": RANDOM.randint(0, 90),
             "catalog_id": cat.get("id") if cat else None,
@@ -292,10 +305,12 @@ def enrich_order_workflow(orders: list[dict[str, Any]]) -> None:
                         method="POST",
                     )
                 else:
-                    request_json(
-                        f"{SERVICES['ship']}/shipments/{shipment_id}/confirm/",
-                        method="POST",
-                    )
+                    for next_status in ("PROCESSING", "SHIPPED", "DELIVERED"):
+                        request_json(
+                            f"{SERVICES['ship']}/shipments/{shipment_id}/status/",
+                            method="POST",
+                            payload={"status": next_status},
+                        )
         except urllib.error.HTTPError:
             pass
 
@@ -310,24 +325,30 @@ def seed_reviews(customers: list[dict[str, Any]], books: list[dict[str, Any]]) -
         print("[seed] reviews skipped (missing books/customers)")
         return
 
+    delivered_pairs: list[tuple[int, int]] = []
+    for order in safe_get_list(f"{SERVICES['order']}/orders/"):
+        order_id = int(order.get("id", 0))
+        shipments = safe_get_list(f"{SERVICES['ship']}/shipments/{order_id}/")
+        if not any(row.get("status") == "DELIVERED" for row in shipments):
+            continue
+
+        customer_id = int(order.get("customer_id", 0))
+        for item in order.get("items", []):
+            delivered_pairs.append((customer_id, int(item.get("book_id", 0))))
+
     pairs: set[tuple[int, int]] = set()
     for book in books[:20]:
         existing = safe_get_list(f"{SERVICES['review']}/reviews/book/{book['id']}/")
         for row in existing:
             pairs.add((int(row["customer_id"]), int(row["book_id"])))
 
-    attempts = 0
-    while len(pairs) < TARGETS["reviews"] and attempts < TARGETS["reviews"] * 8:
-        attempts += 1
-        customer = RANDOM.choice(customers)
-        book = RANDOM.choice(books)
-        pair = (int(customer["id"]), int(book["id"]))
-        if pair in pairs:
-            continue
+    eligible_pairs = list({pair for pair in delivered_pairs if pair not in pairs and pair[1] > 0})
+    RANDOM.shuffle(eligible_pairs)
 
+    for customer_id, book_id in eligible_pairs[: TARGETS["reviews"]]:
         payload = {
-            "customer_id": customer["id"],
-            "book_id": book["id"],
+            "customer_id": customer_id,
+            "book_id": book_id,
             "rating": RANDOM.randint(3, 5),
             "comment": RANDOM.choice(
                 [
@@ -341,8 +362,12 @@ def seed_reviews(customers: list[dict[str, Any]], books: list[dict[str, Any]]) -
         }
 
         try:
-            request_json(f"{SERVICES['review']}/reviews/", method="POST", payload=payload)
-            pairs.add(pair)
+            request_json(
+                f"{SERVICES['review']}/reviews/create/",
+                method="POST",
+                payload=payload,
+            )
+            pairs.add((customer_id, book_id))
         except urllib.error.HTTPError:
             continue
 
