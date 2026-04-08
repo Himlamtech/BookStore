@@ -35,6 +35,7 @@ CEREBRAS_FALLBACK_MODEL = os.environ.get(
     "CEREBRAS_FALLBACK_MODEL",
     "llama3.1-8b",
 ).strip()
+AI_GENERATION_TIMEOUT_SECONDS = float(os.environ.get("AI_GENERATION_TIMEOUT_SECONDS", "6"))
 
 EMBEDDING_MODEL_NAME = os.environ.get(
     "EMBEDDING_MODEL",

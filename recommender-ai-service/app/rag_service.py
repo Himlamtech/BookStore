@@ -5,18 +5,19 @@ from typing import Any
 from app.ai import generate_answer
 from app.clients import ServiceClientError
 from app.config import RAG_TOP_K
-from app.indexing_service import rebuild_knowledge_index
 from app.models import CustomerBehaviorProfile
-from app.vector_store import search_index
 
 
 def ensure_index_ready() -> dict[str, Any]:
-    """Ensure a vector index exists before querying."""
-    results = search_index("health check", 1)
-    if results:
-        return {"reindexed": False}
-    reindex_payload = rebuild_knowledge_index()
-    return {"reindexed": True, **reindex_payload}
+    """Report whether a persisted vector index is ready for querying."""
+    from app.vector_store import load_index
+
+    payload = load_index()
+    metadata = payload.get("metadata", []) if isinstance(payload, dict) else []
+    return {
+        "ready": bool(payload) and bool(metadata),
+        "reindexed": False,
+    }
 
 
 def _fallback_answer(question: str, results: list[dict[str, Any]]) -> str:
@@ -48,7 +49,9 @@ def answer_catalog_question(
     book_id: int | None = None,
 ) -> dict[str, Any]:
     """Answer a RAG query grounded on bookstore data."""
-    ensure_index_ready()
+    from app.vector_store import search_index
+
+    index_status = ensure_index_ready()
     results = search_index(question, RAG_TOP_K)
     if book_id is not None:
         filtered = [
@@ -109,13 +112,16 @@ def answer_catalog_question(
             for item in results
         ],
         "model_used": generation.get("model_used", ""),
-        "fallback_used": bool(generation.get("fallback_used", False)),
+        "fallback_used": bool(generation.get("fallback_used", False)) or not index_status["ready"],
         "grounded": True,
+        "vector_index_ready": bool(index_status["ready"]),
     }
 
 
 def reindex_catalog() -> dict[str, Any]:
     """Rebuild the RAG index and surface downstream failures clearly."""
+    from app.indexing_service import rebuild_knowledge_index
+
     try:
         payload = rebuild_knowledge_index()
     except ServiceClientError as exc:

@@ -131,6 +131,54 @@ class GatewayViewTests(TestCase):
         self.assertEqual(mock_send_request.call_args.kwargs["params"], {"q": "clean"})
 
     @patch("app.views.send_request")
+    def test_get_reviews_route_without_token_forwards_to_public_review_listing(
+        self,
+        mock_send_request: Mock,
+    ) -> None:
+        mock_send_request.return_value = Mock(
+            status_code=200,
+            payload=[{"id": 4, "book_id": 1, "rating": 5}],
+            headers={},
+            content_type="application/json",
+        )
+
+        response = self.client.get("/reviews/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()[0]["rating"], 5)
+        self.assertEqual(
+            mock_send_request.call_args.kwargs["url"],
+            "http://comment-rate-service:8000/reviews/",
+        )
+
+    @patch("app.views.send_request")
+    def test_get_ai_status_without_token_forwards_to_public_status_endpoint(
+        self,
+        mock_send_request: Mock,
+    ) -> None:
+        mock_send_request.return_value = Mock(
+            status_code=200,
+            payload={"ok": True, "vector_index_ready": True, "recommendation_cache_count": 0},
+            headers={},
+            content_type="application/json",
+        )
+
+        response = self.client.get("/ai/status/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["ok"], True)
+        self.assertEqual(
+            mock_send_request.call_args.kwargs["url"],
+            "http://recommender-ai-service:8000/rag/status/",
+        )
+
+    def test_get_customer_reviews_route_without_token_returns_unauthorized(self) -> None:
+        response = self.client.get("/reviews/customer/7/")
+
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.json()["error"]["code"], "AUTH_FAILED")
+
+    @patch("app.views.send_request")
     @patch("app.views.resolve_account")
     def test_post_cart_items_route_forwards_to_cart_item_downstream(
         self,
@@ -179,10 +227,66 @@ class GatewayViewTests(TestCase):
             error_message=None,
         )
 
-        response = self.client.get("/payments/", HTTP_AUTHORIZATION="Bearer token")
+        response = self.client.get("/staff/", HTTP_AUTHORIZATION="Bearer token")
 
         self.assertEqual(response.status_code, 403)
         self.assertEqual(response.json()["error"]["code"], "FORBIDDEN")
+
+    @patch("app.views.resolve_account")
+    @patch("app.views.send_request")
+    def test_get_payment_by_order_when_customer_role_proxies_successfully(
+        self,
+        mock_send_request: Mock,
+        mock_resolve_account: Mock,
+    ) -> None:
+        mock_resolve_account.return_value = Mock(
+            account={"id": 1, "role": "CUSTOMER", "permissions": ["view_orders"]},
+            status_code=None,
+            error_message=None,
+        )
+        mock_send_request.return_value = Mock(
+            status_code=200,
+            payload=[{"id": 5, "order_id": 12, "status": "CONFIRMED"}],
+            headers={},
+            content_type="application/json",
+        )
+
+        response = self.client.get("/payments/12/", HTTP_AUTHORIZATION="Bearer token")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()[0]["order_id"], 12)
+        self.assertEqual(
+            mock_send_request.call_args.kwargs["url"],
+            "http://pay-service:8000/payments/12/",
+        )
+
+    @patch("app.views.resolve_account")
+    @patch("app.views.send_request")
+    def test_get_shipment_by_order_when_customer_role_proxies_successfully(
+        self,
+        mock_send_request: Mock,
+        mock_resolve_account: Mock,
+    ) -> None:
+        mock_resolve_account.return_value = Mock(
+            account={"id": 1, "role": "CUSTOMER", "permissions": ["view_orders"]},
+            status_code=None,
+            error_message=None,
+        )
+        mock_send_request.return_value = Mock(
+            status_code=200,
+            payload=[{"id": 8, "order_id": 12, "status": "SHIPPED"}],
+            headers={},
+            content_type="application/json",
+        )
+
+        response = self.client.get("/shipments/12/", HTTP_AUTHORIZATION="Bearer token")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()[0]["status"], "SHIPPED")
+        self.assertEqual(
+            mock_send_request.call_args.kwargs["url"],
+            "http://ship-service:8000/shipments/12/",
+        )
 
     @patch("app.views.resolve_account")
     @patch("app.views.send_request")

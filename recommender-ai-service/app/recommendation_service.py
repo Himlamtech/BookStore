@@ -2,14 +2,14 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
-from typing import Any
-
-import numpy as np
+from typing import TYPE_CHECKING, Any
 
 from app.clients import fetch_books, fetch_categories, fetch_orders, fetch_reviews
 from app.config import RECOMMENDATION_LIMIT
 from app.models import CustomerBehaviorProfile, RecommendationCache
-from app.vector_store import encode_texts
+
+if TYPE_CHECKING:
+    import numpy as np
 
 
 def _parse_iso_datetime(raw_value: str) -> datetime | None:
@@ -81,6 +81,10 @@ def _profile_summary(
 
 def generate_recommendations(customer_id: int) -> dict[str, Any]:
     """Compute personalized recommendations for a customer."""
+    import numpy as np
+
+    from app.vector_store import encode_texts
+
     books = fetch_books()
     categories = fetch_categories()
     orders = fetch_orders()

@@ -1,10 +1,13 @@
+from concurrent.futures import TimeoutError as FutureTimeoutError
 from unittest.mock import Mock, patch
 
 import requests
+from django.test import SimpleTestCase
 from rest_framework.test import APIRequestFactory
 from django.test import TestCase
 
-from app.views import RecommendationExplain, Recommendations, RagQuery
+from app.ai import generate_answer
+from app.views import RecommendationExplain, Recommendations, RagQuery, RagStatus
 
 INTERNAL_HEADERS = {"HTTP_X_INTERNAL_TOKEN": "bookstore-internal-token"}
 
@@ -17,6 +20,7 @@ class RecommendationApiTests(TestCase):
         self.view = Recommendations.as_view()
         self.explain_view = RecommendationExplain.as_view()
         self.rag_view = RagQuery.as_view()
+        self.status_view = RagStatus.as_view()
 
     @patch("app.views.generate_recommendations")
     def test_get_recommendations_returns_ai_payload(self, mock_generate: Mock) -> None:
@@ -76,3 +80,45 @@ class RecommendationApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["matched_books"], [1])
         self.assertEqual(response.data["grounded"], True)
+
+    @patch("app.views.ensure_index_ready")
+    def test_get_rag_status_when_index_missing_reports_not_ready(self, mock_ensure_index_ready: Mock) -> None:
+        mock_ensure_index_ready.return_value = {
+            "ready": False,
+            "reindexed": False,
+        }
+
+        request = self.factory.get("/rag/status/")
+        response = self.status_view(request)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["ok"], True)
+        self.assertEqual(response.data["vector_index_ready"], False)
+
+
+class AiGenerationTests(SimpleTestCase):
+    """Tests for AI generation fallback behavior."""
+
+    @patch("app.ai._build_messages", return_value=["message"])
+    @patch("app.ai._invoke_with_timeout", side_effect=FutureTimeoutError())
+    @patch("app.ai.ChatCerebras")
+    def test_generate_answer_when_model_times_out_returns_fallback_payload(
+        self,
+        mock_chat_cerebras: Mock,
+        mock_invoke_with_timeout: Mock,
+        mock_build_messages: Mock,
+    ) -> None:
+        mock_chat_cerebras.return_value = Mock()
+
+        with patch("app.ai.CEREBRAS_API_KEYS", ["key"]), patch(
+            "app.ai.CEREBRAS_PRIMARY_MODEL",
+            "model",
+        ), patch("app.ai.CEREBRAS_FALLBACK_MODEL", ""):
+            payload = generate_answer("system", "user")
+
+        self.assertEqual(payload["generated"], False)
+        self.assertEqual(payload["fallback_used"], True)
+        self.assertIn("timed out", payload["error"])
+        self.assertEqual(mock_chat_cerebras.call_count, 1)
+        self.assertEqual(mock_invoke_with_timeout.call_count, 1)
+        self.assertEqual(mock_build_messages.call_count, 1)

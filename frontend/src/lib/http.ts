@@ -41,6 +41,35 @@ export class ApiError extends Error {
   }
 }
 
+const defaultErrorMessage = (status: number) => {
+  switch (status) {
+    case 400:
+      return 'Yêu cầu không hợp lệ.'
+    case 401:
+      return 'Bạn cần đăng nhập để tiếp tục.'
+    case 403:
+      return 'Bạn không có quyền thực hiện thao tác này.'
+    case 404:
+      return 'Không tìm thấy tài nguyên yêu cầu.'
+    case 502:
+      return 'Dịch vụ backend hiện không khả dụng.'
+    case 504:
+      return 'Dịch vụ xử lý quá lâu, vui lòng thử lại.'
+    default:
+      return 'Yêu cầu thất bại.'
+  }
+}
+
+const isHtmlDocument = (payload: string) => {
+  const normalized = payload.trim().toLowerCase()
+  return (
+    normalized.startsWith('<!doctype html') ||
+    normalized.startsWith('<html') ||
+    normalized.includes('<body') ||
+    normalized.includes('page not found at')
+  )
+}
+
 const queryString = (params?: Record<string, string | number | undefined>) => {
   if (!params) {
     return ''
@@ -79,6 +108,9 @@ const errorMessage = (payload: unknown, fallback: string) => {
     return fallback
   }
   if (typeof payload === 'string') {
+    if (isHtmlDocument(payload)) {
+      return fallback
+    }
     return payload
   }
   if (typeof payload === 'object' && payload !== null && 'error' in payload) {
@@ -132,10 +164,11 @@ export async function requestJson<TResponse, TBody = unknown>({
   )
 
   const payload = await parsePayload(response)
+  const fallbackMessage = defaultErrorMessage(response.status)
 
   if (!response.ok) {
     throw new ApiError(
-      errorMessage(payload, response.statusText || 'Yêu cầu thất bại'),
+      errorMessage(payload, fallbackMessage),
       response.status,
       payload,
     )

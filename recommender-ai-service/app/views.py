@@ -221,12 +221,12 @@ class RagStatus(APIView):
     """Report AI cache status for observability and frontend health checks."""
 
     def get(self, request) -> Response:
-        ensure_index_ready()
+        index_status = ensure_index_ready()
         cache_count = RecommendationCache.objects.count()
         return Response(
             {
                 "ok": True,
-                "vector_index_ready": True,
+                "vector_index_ready": bool(index_status["ready"]),
                 "recommendation_cache_count": cache_count,
             }
         )

@@ -16,6 +16,7 @@ class RouteConfig:
     incoming_prefix: str
     health_probe_path: str
     healthy_status_codes: tuple[int, ...]
+    methods: tuple[str, ...] | None = None
 
 
 ROUTE_CONFIGS: tuple[RouteConfig, ...] = (
@@ -94,7 +95,7 @@ ROUTE_CONFIGS: tuple[RouteConfig, ...] = (
     ),
     RouteConfig(
         public=False,
-        requires_admin=True,
+        requires_admin=False,
         service_name="pay-service",
         upstream_base_url=os.environ.get("PAY_SERVICE_URL", "http://pay-service:8000"),
         upstream_prefix="payments/",
@@ -104,13 +105,27 @@ ROUTE_CONFIGS: tuple[RouteConfig, ...] = (
     ),
     RouteConfig(
         public=False,
-        requires_admin=True,
+        requires_admin=False,
         service_name="ship-service",
         upstream_base_url=os.environ.get("SHIP_SERVICE_URL", "http://ship-service:8000"),
         upstream_prefix="shipments/",
         incoming_prefix="shipments/",
         health_probe_path="shipments/",
         healthy_status_codes=(401,),
+    ),
+    RouteConfig(
+        methods=("GET",),
+        public=True,
+        requires_admin=False,
+        service_name="comment-rate-service",
+        upstream_base_url=os.environ.get(
+            "COMMENT_RATE_SERVICE_URL",
+            "http://comment-rate-service:8000",
+        ),
+        upstream_prefix="reviews/",
+        incoming_prefix="reviews/",
+        health_probe_path="reviews/",
+        healthy_status_codes=(200,),
     ),
     RouteConfig(
         public=True,
@@ -126,6 +141,35 @@ ROUTE_CONFIGS: tuple[RouteConfig, ...] = (
         healthy_status_codes=(200,),
     ),
     RouteConfig(
+        methods=("POST",),
+        public=False,
+        requires_admin=False,
+        service_name="comment-rate-service",
+        upstream_base_url=os.environ.get(
+            "COMMENT_RATE_SERVICE_URL",
+            "http://comment-rate-service:8000",
+        ),
+        upstream_prefix="reviews/create/",
+        incoming_prefix="reviews/create/",
+        health_probe_path="reviews/",
+        healthy_status_codes=(200,),
+    ),
+    RouteConfig(
+        methods=("GET",),
+        public=False,
+        requires_admin=False,
+        service_name="comment-rate-service",
+        upstream_base_url=os.environ.get(
+            "COMMENT_RATE_SERVICE_URL",
+            "http://comment-rate-service:8000",
+        ),
+        upstream_prefix="reviews/customer/",
+        incoming_prefix="reviews/customer/",
+        health_probe_path="reviews/",
+        healthy_status_codes=(200,),
+    ),
+    RouteConfig(
+        methods=("DELETE",),
         public=False,
         requires_admin=False,
         service_name="comment-rate-service",
@@ -136,6 +180,20 @@ ROUTE_CONFIGS: tuple[RouteConfig, ...] = (
         upstream_prefix="reviews/",
         incoming_prefix="reviews/",
         health_probe_path="reviews/",
+        healthy_status_codes=(200,),
+    ),
+    RouteConfig(
+        methods=("GET",),
+        public=True,
+        requires_admin=False,
+        service_name="recommender-ai-service",
+        upstream_base_url=os.environ.get(
+            "RECOMMENDER_AI_SERVICE_URL",
+            "http://recommender-ai-service:8000",
+        ),
+        upstream_prefix="rag/status/",
+        incoming_prefix="ai/status/",
+        health_probe_path="rag/status/",
         healthy_status_codes=(200,),
     ),
     RouteConfig(
@@ -197,12 +255,36 @@ ROUTE_CONFIGS: tuple[RouteConfig, ...] = (
 )
 
 
-def resolve_route(path_value: str) -> tuple[RouteConfig | None, str]:
+def resolve_route(path_value: str, method: str) -> tuple[RouteConfig | None, str]:
     """Resolve an incoming gateway path to an upstream route."""
     normalized_path = path_value.lstrip("/")
+    normalized_method = method.upper()
+    best_route: RouteConfig | None = None
+
     for route in ROUTE_CONFIGS:
-        if normalized_path.startswith(route.incoming_prefix):
-            suffix = normalized_path[len(route.incoming_prefix) :]
-            upstream_path = f"{route.upstream_prefix}{suffix}"
-            return route, upstream_path
-    return None, normalized_path
+        if not normalized_path.startswith(route.incoming_prefix):
+            continue
+        if route.methods is not None and normalized_method not in route.methods:
+            continue
+
+        if best_route is None:
+            best_route = route
+            continue
+
+        current_prefix_length = len(route.incoming_prefix)
+        best_prefix_length = len(best_route.incoming_prefix)
+        if current_prefix_length > best_prefix_length:
+            best_route = route
+            continue
+        if current_prefix_length == best_prefix_length:
+            current_method_specificity = 1 if route.methods is not None else 0
+            best_method_specificity = 1 if best_route.methods is not None else 0
+            if current_method_specificity > best_method_specificity:
+                best_route = route
+
+    if best_route is None:
+        return None, normalized_path
+
+    suffix = normalized_path[len(best_route.incoming_prefix) :]
+    upstream_path = f"{best_route.upstream_prefix}{suffix}"
+    return best_route, upstream_path

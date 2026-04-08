@@ -178,7 +178,7 @@ bookstore-microservice/
 
 ## Deliverables Checklist
 
-- [ ] GitHub repository (all services)
+<!-- Temporarily disabled: GitHub repository (all services) -->
 - [ ] Architecture diagram (`docs/architecture.md`)
 - [ ] API documentation (`docs/api.md`)
 - [ ] 10-minute demo video

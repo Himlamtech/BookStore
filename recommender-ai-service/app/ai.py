@@ -1,8 +1,14 @@
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
 from typing import Any
 
-from app.config import CEREBRAS_API_KEYS, CEREBRAS_FALLBACK_MODEL, CEREBRAS_PRIMARY_MODEL
+from app.config import (
+    AI_GENERATION_TIMEOUT_SECONDS,
+    CEREBRAS_API_KEYS,
+    CEREBRAS_FALLBACK_MODEL,
+    CEREBRAS_PRIMARY_MODEL,
+)
 
 try:
     from langchain_cerebras import ChatCerebras
@@ -21,6 +27,13 @@ def _build_messages(system_prompt: str, user_prompt: str) -> list[Any]:
         SystemMessage(content=system_prompt),
         HumanMessage(content=user_prompt),
     ]
+
+
+def _invoke_with_timeout(llm: Any, messages: list[Any], timeout_seconds: float) -> Any:
+    """Invoke the model with a hard timeout shorter than the gateway timeout."""
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        future = executor.submit(llm.invoke, messages)
+        return future.result(timeout=timeout_seconds)
 
 
 def generate_answer(system_prompt: str, user_prompt: str) -> dict[str, Any]:
@@ -50,7 +63,11 @@ def generate_answer(system_prompt: str, user_prompt: str) -> dict[str, Any]:
                     model=model_name,
                     temperature=0.2,
                 )
-                response = llm.invoke(messages)
+                response = _invoke_with_timeout(
+                    llm,
+                    messages,
+                    AI_GENERATION_TIMEOUT_SECONDS,
+                )
                 content = getattr(response, "content", "")
                 if isinstance(content, list):
                     content = "\n".join(str(part) for part in content)
@@ -60,6 +77,10 @@ def generate_answer(system_prompt: str, user_prompt: str) -> dict[str, Any]:
                     "fallback_used": fallback_used,
                     "generated": True,
                 }
+            except FutureTimeoutError:
+                last_error = (
+                    f"Generation timed out after {AI_GENERATION_TIMEOUT_SECONDS:.1f} seconds"
+                )
             except Exception as exc:  # pragma: no cover - network/runtime dependent
                 last_error = str(exc)
 

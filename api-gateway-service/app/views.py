@@ -122,7 +122,7 @@ class ProxyView(APIView):
 
     def _proxy(self, request, proxy_path: str) -> Response:
         correlation_id = _correlation_id(request)
-        route, upstream_path = resolve_route(proxy_path)
+        route, upstream_path = resolve_route(proxy_path, request.method)
         if route is None:
             return error_response(
                 message="Route not found",
