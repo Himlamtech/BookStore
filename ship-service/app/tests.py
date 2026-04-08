@@ -19,7 +19,7 @@ class ShipmentApiTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.json()["status"], "PENDING")
+        self.assertEqual(response.json()["status"], "PROCESSING")
 
     def test_post_shipment_cancel_existing_shipment_returns_cancelled(self) -> None:
         created = self.client.post(

@@ -187,8 +187,6 @@ def _ensure_bootstrap_manager() -> None:
     """Create a bootstrap manager account for the local demo environment."""
     if not BOOTSTRAP_MANAGER_EMAIL or not BOOTSTRAP_MANAGER_PASSWORD:
         return
-    if Account.objects.filter(email=BOOTSTRAP_MANAGER_EMAIL).exists():
-        return
 
     profile_id, _ = _provision_profile(
         Account.ROLE_MANAGER,
@@ -197,14 +195,42 @@ def _ensure_bootstrap_manager() -> None:
             "email": BOOTSTRAP_MANAGER_EMAIL,
         },
     )
-    Account.objects.create(
-        name=BOOTSTRAP_MANAGER_NAME,
+
+    account, created = Account.objects.get_or_create(
         email=BOOTSTRAP_MANAGER_EMAIL,
-        password_hash=make_password(BOOTSTRAP_MANAGER_PASSWORD),
-        actor_type=Account.ACTOR_TYPE_ADMIN,
-        role=Account.ROLE_MANAGER,
-        profile_id=profile_id,
+        defaults={
+            "name": BOOTSTRAP_MANAGER_NAME,
+            "password_hash": make_password(BOOTSTRAP_MANAGER_PASSWORD),
+            "actor_type": Account.ACTOR_TYPE_ADMIN,
+            "role": Account.ROLE_MANAGER,
+            "profile_id": profile_id,
+        },
     )
+
+    if created:
+        return
+
+    updated = False
+    if account.name != BOOTSTRAP_MANAGER_NAME:
+        account.name = BOOTSTRAP_MANAGER_NAME
+        updated = True
+    if account.actor_type != Account.ACTOR_TYPE_ADMIN:
+        account.actor_type = Account.ACTOR_TYPE_ADMIN
+        updated = True
+    if account.role != Account.ROLE_MANAGER:
+        account.role = Account.ROLE_MANAGER
+        updated = True
+    if profile_id is not None and account.profile_id != profile_id:
+        account.profile_id = profile_id
+        updated = True
+
+    desired_password_hash = make_password(BOOTSTRAP_MANAGER_PASSWORD)
+    if not check_password(BOOTSTRAP_MANAGER_PASSWORD, account.password_hash):
+        account.password_hash = desired_password_hash
+        updated = True
+
+    if updated:
+        account.save()
 
 
 class RegisterView(APIView):

@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth'
 import { Button } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Panel } from '../components/ui/Panel'
+import { RecommendationShelf } from '../components/ui/RecommendationShelf'
 import { StatusBadge } from '../components/ui/StatusBadge'
 import {
   formatCurrency,
@@ -15,7 +16,7 @@ import {
 } from '../lib/utils'
 
 export function OrdersPage() {
-  const { token } = useAuth()
+  const { account, token } = useAuth()
   const ordersQuery = useQuery({
     queryKey: ['customer-orders'],
     queryFn: () => ordersApi.list(token!),
@@ -43,6 +44,9 @@ export function OrdersPage() {
 
   const orders = ordersQuery.data ?? []
   const booksById = Object.fromEntries((booksQuery.data ?? []).map((book) => [book.id, book]))
+  const purchasedBookIds = Array.from(
+    new Set(orders.flatMap((order) => order.items.map((item) => item.book_id))),
+  )
 
   return (
     <div className="page-frame pb-20 pt-10">
@@ -129,6 +133,15 @@ export function OrdersPage() {
             })}
           </div>
         )}
+      </section>
+
+      <section className="mt-10">
+        <RecommendationShelf
+          customerId={account?.profile_id ?? undefined}
+          excludeBookIds={purchasedBookIds}
+          placement="orders"
+          token={token}
+        />
       </section>
     </div>
   )

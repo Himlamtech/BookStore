@@ -6,6 +6,7 @@ export default {
       colors: {
         background: 'rgb(var(--color-background) / <alpha-value>)',
         surface: 'rgb(var(--color-surface) / <alpha-value>)',
+        'surface-lowest': 'rgb(var(--color-surface-lowest) / <alpha-value>)',
         'surface-low': 'rgb(var(--color-surface-low) / <alpha-value>)',
         'surface-high': 'rgb(var(--color-surface-high) / <alpha-value>)',
         porcelain: 'rgb(var(--color-porcelain) / <alpha-value>)',

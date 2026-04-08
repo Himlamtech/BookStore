@@ -12,11 +12,13 @@ export function AiAssistantPanel({
   description,
   initialQuestion = '',
   bookId,
+  compact = false,
 }: {
   title: string
   description: string
   initialQuestion?: string
   bookId?: number
+  compact?: boolean
 }) {
   const { account, token } = useAuth()
   const [question, setQuestion] = useState(initialQuestion)
@@ -62,20 +64,36 @@ export function AiAssistantPanel({
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError(null)
-    await askMutation.mutateAsync()
+    try {
+      await askMutation.mutateAsync()
+    } catch {
+      // Error state is handled by onError to keep the UI consistent.
+    }
   }
 
   return (
-    <Panel className="overflow-hidden bg-forest text-white">
-      <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber/75">
+    <Panel
+      className={`overflow-hidden border border-outline/15 text-white ${
+        compact
+          ? 'bg-forest/95 p-5 md:p-6'
+          : 'bg-forest px-6 py-7 md:px-8 md:py-8'
+      }`}
+    >
+      <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-amber/80">
         AI Assistant
       </p>
-      <h2 className="mt-2 font-headline text-3xl font-bold">{title}</h2>
-      <p className="mt-3 text-sm leading-7 text-white/74">{description}</p>
+      <h2 className={`mt-2 font-headline font-bold ${compact ? 'text-2xl' : 'text-3xl'}`}>
+        {title}
+      </h2>
+      <p className={`text-white/74 ${compact ? 'mt-2 text-sm leading-6' : 'mt-3 text-sm leading-7'}`}>
+        {description}
+      </p>
 
-      <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+      <form className={compact ? 'mt-5 space-y-3' : 'mt-6 space-y-4'} onSubmit={handleSubmit}>
         <textarea
-          className="min-h-32 w-full rounded-pane border border-white/10 bg-white/10 px-4 py-3 text-white outline-none transition placeholder:text-white/45 focus:border-amber/60"
+          className={`w-full rounded-pane border border-white/10 bg-white/10 px-4 py-3 text-white outline-none transition placeholder:text-white/45 focus:border-amber/60 ${
+            compact ? 'min-h-24 text-sm' : 'min-h-32'
+          }`}
           onChange={(event) => setQuestion(event.target.value)}
           placeholder="Đặt câu hỏi về sách, nhu cầu đọc, hoặc nhờ hệ thống gợi ý..."
           required
@@ -84,7 +102,9 @@ export function AiAssistantPanel({
         <div className="flex flex-wrap gap-2">
           {suggestions.map((suggestion) => (
             <button
-              className="rounded-full border border-white/10 px-3 py-1 text-xs font-semibold text-white/80 transition hover:border-amber/50 hover:text-white"
+              className={`rounded-full border border-white/10 font-semibold text-white/80 transition hover:border-amber/50 hover:text-white ${
+                compact ? 'px-3 py-1 text-[11px]' : 'px-3 py-1 text-xs'
+              }`}
               key={suggestion}
               onClick={() => setQuestion(suggestion)}
               type="button"
@@ -93,7 +113,7 @@ export function AiAssistantPanel({
             </button>
           ))}
         </div>
-        <Button className="w-full" disabled={askMutation.isPending} type="submit">
+        <Button className="w-full bg-walnut hover:bg-walnut/90" disabled={askMutation.isPending} type="submit">
           {askMutation.isPending ? 'Đang truy vấn...' : 'Hỏi trợ lý AI'}
         </Button>
       </form>
@@ -108,7 +128,11 @@ export function AiAssistantPanel({
       )}
 
       {askMutation.data && (
-        <div className="mt-6 space-y-4 rounded-pane border border-white/10 bg-white/5 p-5">
+        <div
+          className={`space-y-4 rounded-pane border border-white/10 bg-white/5 ${
+            compact ? 'mt-5 p-4' : 'mt-6 p-5'
+          }`}
+        >
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-amber/75">
             <span>Grounded Answer</span>
             {askMutation.data.model_used && <span>{askMutation.data.model_used}</span>}

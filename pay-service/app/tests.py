@@ -19,18 +19,24 @@ class PaymentApiTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.json()["status"], "RESERVED")
+        self.assertEqual(response.json()["status"], "COMPLETED")
+        self.assertEqual(response.json()["invoice_status"], "ISSUED")
+        self.assertTrue(response.json()["invoice_number"].startswith("INV-1-"))
 
     def test_post_payment_confirm_existing_payment_returns_confirmed(self) -> None:
-        created = self.client.post(
-            "/payments/reserve/",
-            data={"order_id": 2, "amount": "10.00", "method": "COD"},
-            content_type="application/json",
-            **INTERNAL_HEADERS,
-        ).json()
+        from app.models import Payment
+
+        created = Payment.objects.create(
+            order_id=2,
+            amount="10.00",
+            method="COD",
+            status="RESERVED",
+            invoice_number="INV-2-000001",
+            invoice_status="ISSUED",
+        )
 
         response = self.client.post(
-            f"/payments/{created['id']}/confirm/",
+            f"/payments/{created.id}/confirm/",
             **INTERNAL_HEADERS,
         )
 
@@ -58,3 +64,4 @@ class PaymentApiTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()[0]["id"], created["id"])
+        self.assertEqual(response.json()[0]["invoice_status"], "ISSUED")

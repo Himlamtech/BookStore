@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
 import { booksApi, catalogApi, reviewsApi } from '../lib/api'
+import { ApiError } from '../lib/http'
 import { AiAssistantPanel } from '../components/ui/AiAssistantPanel'
 import { BookCover } from '../components/ui/BookCover'
 import { EmptyState } from '../components/ui/EmptyState'
@@ -27,40 +28,57 @@ export function BrowsePage() {
   })
   const reviewsQuery = useQuery({
     queryKey: ['browse-reviews'],
-    queryFn: () => reviewsApi.list(),
+    queryFn: async () => {
+      try {
+        return await reviewsApi.list()
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) {
+          return []
+        }
+        throw error
+      }
+    },
   })
 
   const reviews = reviewsQuery.data ?? []
   const books = booksQuery.data ?? []
   const categories = categoriesQuery.data ?? []
+  const topReviewedBooks = [...books]
+    .map((book) => ({
+      book,
+      reviewCount: reviews.filter((review) => review.book_id === book.id).length,
+    }))
+    .sort((left, right) => right.reviewCount - left.reviewCount)
+    .slice(0, 3)
 
   return (
     <div className="page-frame pb-20 pt-10">
-      <section className="rounded-pane bg-surface-low p-8 shadow-panel md:p-10">
-        <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div>
+      <section className="warm-panel rounded-pane p-8 md:p-10">
+        <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-start">
+          <div className="max-w-3xl">
             <p className="font-mono text-xs font-bold uppercase tracking-[0.32em] text-walnut">
               Browse
             </p>
             <h1 className="mt-4 font-headline text-5xl font-bold text-ink">
               Catalog sách
             </h1>
+            <p className="mt-4 max-w-2xl text-base leading-8 text-muted">
+              Sách và bộ lọc phải là trọng tâm. Trợ lý AI chỉ đứng cạnh để hỗ trợ khi người
+              dùng cần hỏi sâu hơn, thay vì chiếm nguyên một dải nội dung lớn.
+            </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
             <MetricCard
-              detail="Theo bộ lọc hiện tại."
               icon="menu_book"
               label="Tựa sách"
               value={String(books.length)}
             />
             <MetricCard
-              detail="Lấy từ catalog-service."
               icon="category"
               label="Danh mục"
               value={String(categories.length)}
             />
             <MetricCard
-              detail="Tổng lượng phản hồi công khai."
               icon="reviews"
               label="Đánh giá"
               value={String(reviews.length)}
@@ -68,80 +86,98 @@ export function BrowsePage() {
           </div>
         </div>
 
-        <div className="mt-8 grid gap-4 lg:grid-cols-[1.3fr_repeat(3,minmax(0,1fr))]">
-          <input
-            className="rounded-pane border border-outline/20 bg-surface-lowest px-4 py-3 outline-none transition focus:border-walnut"
-            onChange={(event) => {
-              const next = new URLSearchParams(searchParams)
-              next.set('q', event.target.value)
-              setSearchParams(next)
-            }}
-            placeholder="Tìm theo tên sách hoặc tác giả..."
-            value={filters.q}
+        <div className="mt-8 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="rounded-pane bg-surface-lowest p-5">
+            <div className="grid gap-4 lg:grid-cols-[1.3fr_repeat(3,minmax(0,1fr))]">
+              <input
+                className="rounded-pane border border-outline/20 bg-porcelain px-4 py-3 outline-none transition focus:border-walnut"
+                onChange={(event) => {
+                  const next = new URLSearchParams(searchParams)
+                  next.set('q', event.target.value)
+                  setSearchParams(next)
+                }}
+                placeholder="Tìm theo tên sách hoặc tác giả..."
+                value={filters.q}
+              />
+              <select
+                className="rounded-pane border border-outline/20 bg-porcelain px-4 py-3 outline-none transition focus:border-walnut"
+                onChange={(event) => {
+                  const next = new URLSearchParams(searchParams)
+                  if (event.target.value) {
+                    next.set('category_id', event.target.value)
+                  } else {
+                    next.delete('category_id')
+                  }
+                  setSearchParams(next)
+                }}
+                value={filters.category_id}
+              >
+                <option value="">Tất cả danh mục</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                className="rounded-pane border border-outline/20 bg-porcelain px-4 py-3 outline-none transition focus:border-walnut"
+                onChange={(event) => {
+                  const next = new URLSearchParams(searchParams)
+                  if (event.target.value) {
+                    next.set('stock', event.target.value)
+                  } else {
+                    next.delete('stock')
+                  }
+                  setSearchParams(next)
+                }}
+                value={filters.stock}
+              >
+                <option value="">Mọi trạng thái kho</option>
+                <option value="in">Còn hàng</option>
+                <option value="out">Hết hàng</option>
+              </select>
+              <select
+                className="rounded-pane border border-outline/20 bg-porcelain px-4 py-3 outline-none transition focus:border-walnut"
+                onChange={(event) => {
+                  const next = new URLSearchParams(searchParams)
+                  next.set('sort', event.target.value)
+                  setSearchParams(next)
+                }}
+                value={filters.sort}
+              >
+                <option value="newest">Mới nhất</option>
+                <option value="price-asc">Giá tăng dần</option>
+                <option value="price-desc">Giá giảm dần</option>
+                <option value="title-asc">Tên A-Z</option>
+                <option value="stock-desc">Tồn kho cao nhất</option>
+              </select>
+            </div>
+
+            {topReviewedBooks.length > 0 && (
+              <div className="mt-5 flex flex-wrap gap-3">
+                {topReviewedBooks.map(({ book, reviewCount }) => (
+                  <Link
+                    className="rounded-full border border-outline/15 bg-surface px-4 py-2 text-sm font-semibold text-muted transition hover:border-walnut/30 hover:text-walnut"
+                    key={book.id}
+                    to={`/books/${book.id}`}
+                  >
+                    {book.title} · {reviewCount} review
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <AiAssistantPanel
+            compact
+            description="Hỏi khi bạn muốn hệ thống gom nhanh vài lựa chọn phù hợp theo mục tiêu học tập hoặc sở thích đọc."
+            initialQuestion={filters.q ? `Tôi đang tìm sách liên quan tới ${filters.q}. Gợi ý giúp tôi.` : ''}
+            title="Trợ lý gợi ý thông minh"
           />
-          <select
-            className="rounded-pane border border-outline/20 bg-surface-lowest px-4 py-3 outline-none transition focus:border-walnut"
-            onChange={(event) => {
-              const next = new URLSearchParams(searchParams)
-              if (event.target.value) {
-                next.set('category_id', event.target.value)
-              } else {
-                next.delete('category_id')
-              }
-              setSearchParams(next)
-            }}
-            value={filters.category_id}
-          >
-            <option value="">Tất cả danh mục</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-          <select
-            className="rounded-pane border border-outline/20 bg-surface-lowest px-4 py-3 outline-none transition focus:border-walnut"
-            onChange={(event) => {
-              const next = new URLSearchParams(searchParams)
-              if (event.target.value) {
-                next.set('stock', event.target.value)
-              } else {
-                next.delete('stock')
-              }
-              setSearchParams(next)
-            }}
-            value={filters.stock}
-          >
-            <option value="">Mọi trạng thái kho</option>
-            <option value="in">Còn hàng</option>
-            <option value="out">Hết hàng</option>
-          </select>
-          <select
-            className="rounded-pane border border-outline/20 bg-surface-lowest px-4 py-3 outline-none transition focus:border-walnut"
-            onChange={(event) => {
-              const next = new URLSearchParams(searchParams)
-              next.set('sort', event.target.value)
-              setSearchParams(next)
-            }}
-            value={filters.sort}
-          >
-            <option value="newest">Mới nhất</option>
-            <option value="price-asc">Giá tăng dần</option>
-            <option value="price-desc">Giá giảm dần</option>
-            <option value="title-asc">Tên A-Z</option>
-            <option value="stock-desc">Tồn kho cao nhất</option>
-          </select>
         </div>
       </section>
 
       <section className="mt-12">
-        <div className="mb-10">
-          <AiAssistantPanel
-            description="Đặt câu hỏi bằng ngôn ngữ tự nhiên để tìm sách theo mục tiêu học tập, chủ đề, hoặc nhóm độc giả. Trợ lý sẽ bám vào dữ liệu sách và review đang có trong hệ thống."
-            initialQuestion={filters.q ? `Tôi đang tìm sách liên quan tới ${filters.q}. Gợi ý giúp tôi.` : ''}
-            title="Khám phá catalog bằng RAG"
-          />
-        </div>
         {books.length === 0 ? (
           <EmptyState
             description="Thử điều chỉnh từ khóa hoặc bỏ bớt bộ lọc để mở rộng kết quả."
@@ -154,10 +190,7 @@ export function BrowsePage() {
               const category = categories.find((item) => item.id === book.catalog_id)
 
               return (
-                <article
-                  className="rounded-pane bg-surface-lowest p-5 shadow-panel"
-                  key={book.id}
-                >
+                <article className="warm-panel rounded-pane p-5" key={book.id}>
                   <Link to={`/books/${book.id}`}>
                     <BookCover
                       accent={index % 3 === 1 ? 'forest' : index % 3 === 2 ? 'amber' : 'walnut'}

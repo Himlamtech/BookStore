@@ -9,6 +9,7 @@ import { Button } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Notice } from '../components/ui/Notice'
 import { Panel } from '../components/ui/Panel'
+import { RecommendationShelf } from '../components/ui/RecommendationShelf'
 
 export function CartPage() {
   const navigate = useNavigate()
@@ -32,6 +33,7 @@ export function CartPage() {
 
   const booksById = Object.fromEntries((booksQuery.data ?? []).map((book) => [book.id, book]))
   const cart = cartQuery.data
+  const cartBookIds = cart?.items.map((item) => item.book_id) ?? []
 
   const updateItemMutation = useMutation({
     mutationFn: ({
@@ -105,7 +107,11 @@ export function CartPage() {
   const handleCheckout = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError(null)
-    await checkoutMutation.mutateAsync()
+    try {
+      await checkoutMutation.mutateAsync()
+    } catch {
+      // Error state is handled by onError to keep the UI consistent.
+    }
   }
 
   return (
@@ -245,6 +251,15 @@ export function CartPage() {
             </Button>
           </form>
         </Panel>
+      </section>
+
+      <section className="mt-10">
+        <RecommendationShelf
+          customerId={customerId}
+          excludeBookIds={cartBookIds}
+          placement="cart"
+          token={token}
+        />
       </section>
     </div>
   )

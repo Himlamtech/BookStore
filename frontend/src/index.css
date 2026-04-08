@@ -7,18 +7,19 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  --color-background: 255 249 239;
-  --color-surface: 255 249 239;
-  --color-surface-low: 249 243 234;
-  --color-surface-high: 237 231 223;
-  --color-porcelain: 255 255 255;
-  --color-ink: 29 27 22;
-  --color-walnut: 124 74 45;
-  --color-amber: 197 139 57;
-  --color-forest: 20 58 54;
-  --color-outline: 132 116 108;
-  --color-muted: 82 68 61;
-  --color-success: 20 58 54;
+  --color-background: 250 243 232;
+  --color-surface: 255 250 242;
+  --color-surface-lowest: 255 252 247;
+  --color-surface-low: 244 235 222;
+  --color-surface-high: 228 213 195;
+  --color-porcelain: 255 252 247;
+  --color-ink: 42 28 19;
+  --color-walnut: 138 87 54;
+  --color-amber: 187 133 82;
+  --color-forest: 76 49 34;
+  --color-outline: 160 132 107;
+  --color-muted: 102 76 58;
+  --color-success: 101 69 47;
   --color-danger: 186 26 26;
 }
 
@@ -35,8 +36,10 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(circle at top right, rgba(197, 139, 57, 0.12), transparent 26%),
-    radial-gradient(circle at bottom left, rgba(124, 74, 45, 0.12), transparent 22%),
+    radial-gradient(circle at top right, rgba(187, 133, 82, 0.18), transparent 24%),
+    radial-gradient(circle at 15% 20%, rgba(138, 87, 54, 0.08), transparent 22%),
+    radial-gradient(circle at bottom left, rgba(94, 62, 42, 0.14), transparent 20%),
+    linear-gradient(180deg, rgba(255, 252, 247, 0.72), rgba(250, 243, 232, 0.96)),
     rgb(var(--color-background));
   color: rgb(var(--color-ink));
   font-family: 'Manrope', sans-serif;
@@ -72,7 +75,7 @@ textarea {
 
 @layer components {
   .glass-panel {
-    background: rgba(255, 249, 239, 0.72);
+    background: rgba(255, 250, 242, 0.82);
     backdrop-filter: blur(24px);
   }
 
@@ -90,5 +93,18 @@ textarea {
 
   .paper-card {
     @apply rounded-pane bg-porcelain shadow-ambient soft-outline;
+  }
+
+  .hero-halo {
+    background:
+      radial-gradient(circle at top, rgba(187, 133, 82, 0.22), transparent 52%),
+      linear-gradient(135deg, rgba(255, 252, 247, 0.96), rgba(244, 235, 222, 0.88));
+  }
+
+  .warm-panel {
+    background:
+      linear-gradient(180deg, rgba(255, 252, 247, 0.98), rgba(246, 237, 226, 0.95));
+    border: 1px solid rgba(160, 132, 107, 0.14);
+    box-shadow: 0 24px 48px -18px rgba(70, 43, 24, 0.16);
   }
 }

@@ -1,13 +1,13 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useEffect, useState } from 'react'
-import { booksApi, ordersApi, recommendationsApi, reviewsApi, shipmentsApi } from '../lib/api'
+import { booksApi, ordersApi, reviewsApi, shipmentsApi } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { ApiError } from '../lib/http'
-import { BookCover } from '../components/ui/BookCover'
 import { Button } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Notice } from '../components/ui/Notice'
 import { Panel } from '../components/ui/Panel'
+import { RecommendationShelf } from '../components/ui/RecommendationShelf'
 import { formatDateTime } from '../lib/utils'
 
 export function ReviewsPage() {
@@ -22,11 +22,6 @@ export function ReviewsPage() {
   const reviewsQuery = useQuery({
     queryKey: ['customer-reviews', customerId],
     queryFn: () => reviewsApi.byCustomer(customerId, token!),
-    enabled: !!token && !!customerId,
-  })
-  const recommendationsQuery = useQuery({
-    queryKey: ['customer-recommendations', customerId],
-    queryFn: () => recommendationsApi.get(customerId, token!),
     enabled: !!token && !!customerId,
   })
   const ordersQuery = useQuery({
@@ -64,12 +59,6 @@ export function ReviewsPage() {
     .filter((bookId) => !reviewedIds.has(bookId))
     .map((bookId) => booksById[bookId])
     .filter(Boolean)
-  const recommendedBooks =
-    recommendationsQuery.data?.recommended_book_ids
-      .map((id) => booksById[id])
-      .filter(Boolean)
-      .slice(0, 4) ?? []
-
   useEffect(() => {
     if (!selectedBookId && eligibleBooks[0]) {
       setSelectedBookId(eligibleBooks[0].id)
@@ -108,7 +97,11 @@ export function ReviewsPage() {
   const handleCreateReview = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError(null)
-    await createReviewMutation.mutateAsync()
+    try {
+      await createReviewMutation.mutateAsync()
+    } catch {
+      // Error state is handled by onError to keep the UI consistent.
+    }
   }
 
   return (
@@ -235,46 +228,11 @@ export function ReviewsPage() {
           </Panel>
         </div>
 
-        <Panel>
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted">
-                Recommended
-              </p>
-              <h2 className="mt-2 font-headline text-3xl font-bold text-ink">
-                Sách đề xuất tiếp theo
-              </h2>
-            </div>
-          </div>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2">
-            {recommendedBooks.map((book, index) => (
-              <div className="space-y-3" key={book.id}>
-                <BookCover
-                  accent={index % 2 === 0 ? 'forest' : 'amber'}
-                  author={book.author}
-                  subtitle={`Mã #${book.id}`}
-                  title={book.title}
-                />
-                <div className="rounded-pane bg-background p-4">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted">
-                    Recommendation Reason
-                  </p>
-                  <p className="mt-2 text-sm leading-6 text-muted">
-                    {recommendationsQuery.data?.recommendations.find(
-                      (item) => item.book_id === book.id,
-                    )?.reason || 'Gợi ý dựa trên dữ liệu đọc và review của bạn.'}
-                  </p>
-                </div>
-              </div>
-            ))}
-            {recommendedBooks.length === 0 && (
-              <EmptyState
-                description="Hệ gợi ý sẽ mạnh dần khi bạn mua và đánh giá nhiều hơn."
-                title="Chưa có gợi ý cá nhân hóa"
-              />
-            )}
-          </div>
-        </Panel>
+        <RecommendationShelf
+          customerId={customerId}
+          placement="reviews"
+          token={token}
+        />
       </section>
     </div>
   )

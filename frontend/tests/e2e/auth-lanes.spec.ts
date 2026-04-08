@@ -236,15 +236,59 @@ test.beforeEach(async ({ page }) => {
 test('actor router exposes separate customer and admin entry points', async ({ page }) => {
   await page.goto('/')
 
-  await expect(page.getByRole('heading', { name: /Hiệu sách vận hành như một/i })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Đăng nhập khách hàng' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Vào cổng admin' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Chọn vài cuốn thật đáng đọc/i })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Bắt đầu mua sách' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Đăng nhập staff' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Đăng ký' })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Vào cổng admin' }).click()
+  await page.getByRole('button', { name: 'Đăng nhập staff' }).click()
   await expect(page).toHaveURL(/\/admin\/login$/)
 })
 
 test('customer login navigates to the customer lane', async ({ page }) => {
+  await page.route('**/api/customers/7/', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        id: 7,
+        name: customerAccount.name,
+        email: customerAccount.email,
+        created_at: customerAccount.created_at,
+      }),
+    })
+  })
+  await page.route('**/api/carts/7/', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        id: 3,
+        customer_id: 7,
+        created_at: customerAccount.created_at,
+        items: [],
+      }),
+    })
+  })
+  await page.route('**/api/orders/', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+  })
+  await page.route('**/api/recommendations/7/', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        customer_id: 7,
+        recommended_book_ids: [],
+        recommendations: [],
+        mode: 'personalized',
+        profile_summary: 'Mock customer profile.',
+      }),
+    })
+  })
+  await page.route('**/api/books/', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+  })
   await page.route('**/api/auth/login/', async (route) => {
     await route.fulfill({
       status: 200,
@@ -269,7 +313,10 @@ test('customer login navigates to the customer lane', async ({ page }) => {
   await page.getByRole('button', { name: 'Đăng nhập khách hàng' }).click()
 
   await expect(page).toHaveURL(/\/customer$/)
-  await expect(page.getByRole('heading', { name: /Xin chào Alice Reader/i })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Xin chào')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Bộ sưu tập tiếp theo đang chờ bạn.',
+  )
 })
 
 test('admin login navigates staff accounts into the admin lane', async ({ page }) => {

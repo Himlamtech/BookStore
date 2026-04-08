@@ -82,6 +82,9 @@ export interface Payment {
     | 'COMPLETED'
     | 'FAILED'
     | 'CANCELLED'
+  invoice_number: string
+  invoice_status: string
+  invoice_issued_at: string
   created_at: string
 }
 

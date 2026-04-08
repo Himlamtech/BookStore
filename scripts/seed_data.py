@@ -18,6 +18,7 @@ INTERNAL_SERVICE_TOKEN = os.environ.get(
 ).strip()
 
 SERVICES = {
+    "auth": os.environ.get("AUTH_API_URL", "http://localhost:8012"),
     "book": os.environ.get("BOOK_API_URL", "http://localhost:8002"),
     "customer": os.environ.get("CUSTOMER_API_URL", "http://localhost:8001"),
     "cart": os.environ.get("CART_API_URL", "http://localhost:8003"),
@@ -162,7 +163,7 @@ def seed_books(categories: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def seed_customers() -> list[dict[str, Any]]:
-    """Seed customers (cart is auto-created by customer-service)."""
+    """Seed customers via the internal customer-service contract."""
     base = f"{SERVICES['customer']}/customers/"
     customers = safe_get_list(base)
 

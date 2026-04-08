@@ -4,8 +4,8 @@ Assignment 05 & 06 — Software Architecture and Design
 Django REST Framework · React · Docker Compose · MySQL per service
 
 The legacy Django-rendered frontend has been replaced by a React SPA in `frontend/`. The
-browser entrypoint now runs on port `8000` and proxies `/api/*` traffic to the backend
-microservices.
+browser entrypoint now runs on port `8000` and proxies `/api/*` traffic to a dedicated backend
+`api-gateway-service`, which then routes requests to the backend microservices.
 
 ---
 
@@ -14,6 +14,7 @@ microservices.
 | Service | Port | Responsibility |
 |---|---|---|
 | `frontend` | 8000 | React SPA for customer, staff, and manager flows |
+| `api-gateway-service` | 8013 | Backend API gateway, auth-aware routing, error normalization |
 | `customer-service` | 8001 | Customer registration, profile |
 | `book-service` | 8002 | Book CRUD, stock management |
 | `cart-service` | 8003 | Cart creation, cart items |
@@ -36,8 +37,9 @@ cd bookstore-microservice
 docker-compose up --build
 ```
 
-Open `http://localhost:8000` for the React frontend. Backend APIs remain exposed on their
-service ports for direct inspection and service-to-service verification.
+Open `http://localhost:8000` for the React frontend. The frontend now reaches backend APIs through
+the gateway on port `8013`. Downstream service ports remain exposed in local development for direct
+inspection and service-to-service verification.
 
 All services start with pre-applied migrations and are configured to use MySQL per service in
 `docker-compose.yml`.
@@ -67,13 +69,27 @@ python3 scripts/seed_data.py
 
 ---
 
+## Smoke Test
+
+Run the end-to-end smoke suite through the API gateway:
+
+```bash
+python3 scripts/smoke_test.py
+```
+
+The script defaults to `http://localhost:8013/api/*`, so it validates the same browser-to-gateway
+route that the React frontend uses in Docker Compose.
+
 ## Architecture Overview
 
 ```
 The React frontend is the primary browser entrypoint. It runs as a Vite server and uses
-same-origin `/api/*` proxy routes to reach the backend services.
+same-origin `/api/*` proxy routes to reach `api-gateway-service`, which then forwards traffic to
+the backend services.
 
 frontend (React SPA, port 8000)
+api-gateway-service
+auth-service
 customer-service
 book-service
 cart-service
@@ -104,6 +120,8 @@ BOOK_SERVICE_URL=http://book-service:8000
 ORDER_SERVICE_URL=http://order-service:8000
 PAY_SERVICE_URL=http://pay-service:8000
 SHIP_SERVICE_URL=http://ship-service:8000
+GATEWAY_REQUEST_TIMEOUT_SECONDS=10
+GATEWAY_AUTH_TIMEOUT_SECONDS=3
 ```
 
 ---
@@ -142,6 +160,7 @@ bookstore-microservice/
 │   ├── app/                     # models, views, serializers, urls
 │   ├── Dockerfile
 │   └── requirements.txt
+├── api-gateway-service/
 ├── book-service/
 ├── cart-service/
 ├── order-service/

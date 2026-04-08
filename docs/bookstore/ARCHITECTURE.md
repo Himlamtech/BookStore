@@ -2,8 +2,8 @@
 
 ## Current state
 
-Current runtime đang là synchronous microservices qua HTTP. Frontend Django cũ đã bị xoá; hiện repo
-chỉ còn backend services và chuẩn bị cho lớp React mới, còn edge/BFF là quyết định mở.
+Current runtime đang là synchronous microservices qua HTTP. Frontend Django cũ đã bị xoá; repo hiện
+đã có thêm `api-gateway-service` làm backend entrypoint chung cho React frontend.
 
 ### Current architecture characteristics
 
@@ -16,8 +16,8 @@ chỉ còn backend services và chuẩn bị cho lớp React mới, còn edge/BF
 - `recommender-ai-service` gọi `order-service`, `comment-rate-service`, `book-service` để tạo
   recommendation heuristic.
 - `auth-service` đã chịu trách nhiệm issue token và trả actor claims qua `/auth/me/`.
-- Nhiều downstream service đã verify request qua `auth-service`, nhưng frontend browser entry vẫn
-  đang tổ chức sai giữa customer và admin.
+- Nhiều downstream service vẫn còn tự verify request qua `auth-service`, nhưng frontend browser
+  entry đã được gom qua `api-gateway-service`.
 
 ```mermaid
 flowchart LR
@@ -36,6 +36,7 @@ flowchart LR
 ### Current state evidence
 
 - Lớp frontend orchestration cũ đã bị xoá khỏi repo trong pha chuẩn bị React rewrite.
+- `api-gateway-service` đang route `/api/*` từ frontend sang downstream services.
 - Checkout coordination nằm ở `order-service/app/views.py`.
 - Review eligibility nằm ở `comment-rate-service/app/views.py`.
 - Recommendation heuristic nằm ở `recommender-ai-service/app/views.py`.
@@ -44,7 +45,8 @@ flowchart LR
 ## Target state
 
 Target state của pha này vẫn giữ synchronous REST, nhưng thêm một lớp identity và permission rõ
-ràng để mỗi actor đi qua hệ thống bằng một contract thống nhất.
+ràng để mỗi actor đi qua hệ thống bằng một contract thống nhất. Pha đầu của gateway đã được dựng;
+pha tiếp theo là hardening và giảm lặp auth ở downstream.
 
 ### Target architecture goals
 
@@ -62,15 +64,16 @@ flowchart LR
     User[User] --> Frontend[React frontend]
     Admin[Admin] --> Frontend
 
-    Frontend --> AuthSvc[auth-service]
-    Frontend --> CustomerSvc[customer-service]
-    Frontend --> CatalogSvc[catalog-service]
-    Frontend --> BookSvc[book-service]
-    Frontend --> CartSvc[cart-service]
-    Frontend --> OrderSvc[order-service]
-    Frontend --> ReviewSvc[comment-rate-service]
-    Frontend --> ReportSvc[manager-service]
-    Frontend --> StaffSvc[staff-service]
+    Frontend --> Gateway[api-gateway-service]
+    Gateway --> AuthSvc[auth-service]
+    Gateway --> CustomerSvc[customer-service]
+    Gateway --> CatalogSvc[catalog-service]
+    Gateway --> BookSvc[book-service]
+    Gateway --> CartSvc[cart-service]
+    Gateway --> OrderSvc[order-service]
+    Gateway --> ReviewSvc[comment-rate-service]
+    Gateway --> ReportSvc[manager-service]
+    Gateway --> StaffSvc[staff-service]
 
     OrderSvc --> BookSvc
     OrderSvc --> PaySvc[pay-service]
@@ -90,8 +93,8 @@ flowchart LR
 
 | Concern | Current state | Target state | Gap |
 |---|---|---|---|
-| Authentication | `auth-service` đã phát token và xác minh credential | Frontend và service dùng thống nhất một identity boundary | Frontend entry và docs chưa phản ánh current reality |
-| Authorization | Downstream service đã check nhiều permission chính | Edge layer nếu có + downstream check role/permission nhất quán | Frontend shell còn trộn actor, policy admin còn lỏng |
+| Authentication | `auth-service` đã phát token; gateway đã verify token cho protected routes | Frontend và service dùng thống nhất một identity boundary | Downstream vẫn còn lặp auth lookup |
+| Authorization | Downstream service đã check nhiều permission chính; gateway đã chặn admin routes mức coarse-grained | Gateway + downstream check role/permission nhất quán | Policy mới dừng ở mức coarse-grained |
 | Admin boundary | Tách `staff` và `manager` nhưng không có policy | Một admin actor với permission set rõ | Mô hình chưa chốt |
 | Reporting ownership | KPI từng nằm ở frontend orchestration cũ | Reporting thuộc service có ownership | Sai ranh giới service |
 | Actor propagation | Dùng `customer_id` qua query/form | Dùng actor context từ token/header | Thiếu contract chuẩn |
@@ -102,8 +105,9 @@ flowchart LR
 | Path | Action | Why |
 |---|---|---|
 | `auth-service/` | Modify | Harden public registration và giữ auth boundary nhất quán |
-| `docker-compose.yml` | Modify | Wiring auth-service và DB engine đúng proposal |
-| React frontend / optional edge layer | Add | Verify token, phân luồng theo actor |
+| `api-gateway-service/` | Add | Gateway service cho auth-aware routing, timeout, error normalization |
+| `docker-compose.yml` | Modify | Add gateway runtime và frontend wiring mới |
+| `frontend/vite.config.ts` | Modify | Frontend chỉ proxy tới gateway |
 | `customer-service/app/views.py` | Modify | Tách profile khỏi auth logic |
 | `staff-service/app/views.py` | Modify | Ràng buộc quyền admin |
 | `manager-service/app/views.py` | Modify | Đưa ownership reporting về đúng service |
@@ -112,7 +116,8 @@ flowchart LR
 
 ## Risks
 
-- Nếu thêm auth nhưng chưa chuẩn hóa admin model, project sẽ có nhiều nguồn identity song song.
+- Nếu giữ lặp auth lookup ở downstream quá lâu, gateway chỉ giải quyết được edge consistency chứ
+  chưa giảm hết coupling với `auth-service`.
 - Nếu giữ reporting ở frontend hoặc edge layer, sau này khó chuyển sang kiến trúc service ownership rõ ràng.
 - Nếu áp quyền ở edge layer mà không có kiểm tra tối thiểu ở service, hệ thống sẽ quá phụ thuộc vào
   một choke point.
@@ -120,5 +125,5 @@ flowchart LR
 ## Dependency
 
 - Cần chốt `Admin` là một actor thống nhất hay vẫn gồm `Staff` và `Manager` profile riêng.
-- Cần chốt có cần edge/BFF riêng hay frontend React sẽ gọi service trực tiếp trong pha đầu.
+- Cần chốt lộ trình giảm auth lookup ở downstream sang trust actor headers do gateway cấp.
 - Cần chốt phạm vi Assignment 05 hay đã sẵn sàng cho A06 eventing ở bước sau.

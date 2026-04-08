@@ -19,14 +19,14 @@ services:
 
   book-db:
     image: postgres:16
-    command:
-      - postgres
-      - -c
-      - fsync=off
-      - -c
-      - synchronous_commit=off
-      - -c
-      - full_page_writes=off
+    entrypoint:
+      - sh
+      - -lc
+      - >-
+        ln -sf /usr/share/zoneinfo/Asia/Ho_Chi_Minh /usr/share/zoneinfo/Asia/Saigon &&
+        export PATH=/usr/lib/postgresql/16/bin:$$PATH &&
+        exec docker-entrypoint.sh postgres -c fsync=off -c synchronous_commit=off
+        -c full_page_writes=off
     environment:
       - POSTGRES_DB=book_db
       - POSTGRES_USER=book_user
@@ -38,14 +38,14 @@ services:
 
   cart-db:
     image: postgres:16
-    command:
-      - postgres
-      - -c
-      - fsync=off
-      - -c
-      - synchronous_commit=off
-      - -c
-      - full_page_writes=off
+    entrypoint:
+      - sh
+      - -lc
+      - >-
+        ln -sf /usr/share/zoneinfo/Asia/Ho_Chi_Minh /usr/share/zoneinfo/Asia/Saigon &&
+        export PATH=/usr/lib/postgresql/16/bin:$$PATH &&
+        exec docker-entrypoint.sh postgres -c fsync=off -c synchronous_commit=off
+        -c full_page_writes=off
     environment:
       - POSTGRES_DB=cart_db
       - POSTGRES_USER=cart_user
@@ -57,14 +57,14 @@ services:
 
   order-db:
     image: postgres:16
-    command:
-      - postgres
-      - -c
-      - fsync=off
-      - -c
-      - synchronous_commit=off
-      - -c
-      - full_page_writes=off
+    entrypoint:
+      - sh
+      - -lc
+      - >-
+        ln -sf /usr/share/zoneinfo/Asia/Ho_Chi_Minh /usr/share/zoneinfo/Asia/Saigon &&
+        export PATH=/usr/lib/postgresql/16/bin:$$PATH &&
+        exec docker-entrypoint.sh postgres -c fsync=off -c synchronous_commit=off
+        -c full_page_writes=off
     environment:
       - POSTGRES_DB=order_db
       - POSTGRES_USER=order_user
@@ -76,14 +76,14 @@ services:
 
   pay-db:
     image: postgres:16
-    command:
-      - postgres
-      - -c
-      - fsync=off
-      - -c
-      - synchronous_commit=off
-      - -c
-      - full_page_writes=off
+    entrypoint:
+      - sh
+      - -lc
+      - >-
+        ln -sf /usr/share/zoneinfo/Asia/Ho_Chi_Minh /usr/share/zoneinfo/Asia/Saigon &&
+        export PATH=/usr/lib/postgresql/16/bin:$$PATH &&
+        exec docker-entrypoint.sh postgres -c fsync=off -c synchronous_commit=off
+        -c full_page_writes=off
     environment:
       - POSTGRES_DB=pay_db
       - POSTGRES_USER=pay_user
@@ -95,14 +95,14 @@ services:
 
   ship-db:
     image: postgres:16
-    command:
-      - postgres
-      - -c
-      - fsync=off
-      - -c
-      - synchronous_commit=off
-      - -c
-      - full_page_writes=off
+    entrypoint:
+      - sh
+      - -lc
+      - >-
+        ln -sf /usr/share/zoneinfo/Asia/Ho_Chi_Minh /usr/share/zoneinfo/Asia/Saigon &&
+        export PATH=/usr/lib/postgresql/16/bin:$$PATH &&
+        exec docker-entrypoint.sh postgres -c fsync=off -c synchronous_commit=off
+        -c full_page_writes=off
     environment:
       - POSTGRES_DB=ship_db
       - POSTGRES_USER=ship_user
@@ -114,14 +114,14 @@ services:
 
   comment-rate-db:
     image: postgres:16
-    command:
-      - postgres
-      - -c
-      - fsync=off
-      - -c
-      - synchronous_commit=off
-      - -c
-      - full_page_writes=off
+    entrypoint:
+      - sh
+      - -lc
+      - >-
+        ln -sf /usr/share/zoneinfo/Asia/Ho_Chi_Minh /usr/share/zoneinfo/Asia/Saigon &&
+        export PATH=/usr/lib/postgresql/16/bin:$$PATH &&
+        exec docker-entrypoint.sh postgres -c fsync=off -c synchronous_commit=off
+        -c full_page_writes=off
     environment:
       - POSTGRES_DB=comment_rate_db
       - POSTGRES_USER=comment_rate_user
@@ -133,14 +133,14 @@ services:
 
   recommender-db:
     image: postgres:16
-    command:
-      - postgres
-      - -c
-      - fsync=off
-      - -c
-      - synchronous_commit=off
-      - -c
-      - full_page_writes=off
+    entrypoint:
+      - sh
+      - -lc
+      - >-
+        ln -sf /usr/share/zoneinfo/Asia/Ho_Chi_Minh /usr/share/zoneinfo/Asia/Saigon &&
+        export PATH=/usr/lib/postgresql/16/bin:$$PATH &&
+        exec docker-entrypoint.sh postgres -c fsync=off -c synchronous_commit=off
+        -c full_page_writes=off
     environment:
       - POSTGRES_DB=recommender_db
       - POSTGRES_USER=recommender_user
@@ -170,14 +170,14 @@ services:
 
   manager-db:
     image: postgres:16
-    command:
-      - postgres
-      - -c
-      - fsync=off
-      - -c
-      - synchronous_commit=off
-      - -c
-      - full_page_writes=off
+    entrypoint:
+      - sh
+      - -lc
+      - >-
+        ln -sf /usr/share/zoneinfo/Asia/Ho_Chi_Minh /usr/share/zoneinfo/Asia/Saigon &&
+        export PATH=/usr/lib/postgresql/16/bin:$$PATH &&
+        exec docker-entrypoint.sh postgres -c fsync=off -c synchronous_commit=off
+        -c full_page_writes=off
     environment:
       - POSTGRES_DB=manager_db
       - POSTGRES_USER=manager_user
@@ -189,14 +189,14 @@ services:
 
   catalog-db:
     image: postgres:16
-    command:
-      - postgres
-      - -c
-      - fsync=off
-      - -c
-      - synchronous_commit=off
-      - -c
-      - full_page_writes=off
+    entrypoint:
+      - sh
+      - -lc
+      - >-
+        ln -sf /usr/share/zoneinfo/Asia/Ho_Chi_Minh /usr/share/zoneinfo/Asia/Saigon &&
+        export PATH=/usr/lib/postgresql/16/bin:$$PATH &&
+        exec docker-entrypoint.sh postgres -c fsync=off -c synchronous_commit=off
+        -c full_page_writes=off
     environment:
       - POSTGRES_DB=catalog_db
       - POSTGRES_USER=catalog_user
@@ -246,7 +246,7 @@ services:
       - SECRET_KEY=customer-secret-key
       - INTERNAL_SERVICE_TOKEN=bookstore-internal-token
       - CART_SERVICE_URL=http://cart-service:8000
-      - DATABASE_URL=${CUSTOMER_DATABASE_URL:-}
+      - DATABASE_URL=${CUSTOMER_DATABASE_URL:-mysql://customer_user:customer_pass@customer-db:3306/customer_db}
     depends_on:
       - customer-db
 
@@ -271,7 +271,7 @@ services:
       - AUTH_SERVICE_URL=http://auth-service:8000
       - INTERNAL_SERVICE_TOKEN=bookstore-internal-token
       - SECRET_KEY=book-secret-key
-      - DATABASE_URL=${BOOK_DATABASE_URL:-}
+      - DATABASE_URL=${BOOK_DATABASE_URL:-postgresql://book_user:book_pass@book-db:5432/book_db}
     depends_on:
       - book-db
 
@@ -420,7 +420,7 @@ services:
       - COMMENT_RATE_SERVICE_URL=http://comment-rate-service:8000
       - BOOK_SERVICE_URL=http://book-service:8000
       - CATALOG_SERVICE_URL=http://catalog-service:8000
-      - DATABASE_URL=${RECOMMENDER_DATABASE_URL:-}
+      - DATABASE_URL=${RECOMMENDER_DATABASE_URL:-postgresql://recommender_user:recommender_pass@recommender-db:5432/recommender_db}
       - RECOMMENDER_DATA_DIR=/app/runtime_data
       - VECTOR_STORE_PATH=/app/runtime_data/vectorstore
       - CEREBRAS_API_KEY=${CEREBRAS_API_KEY:-}
@@ -442,6 +442,16 @@ services:
     build: ./staff-service
     ports:
       - "8009:8000"
+    command: >-
+      sh -c 'until python -c "import os; from urllib.parse import urlparse; import pymysql;
+      url = urlparse(os.environ[\"DATABASE_URL\"]);
+      pymysql.connect(host=url.hostname, port=url.port, user=url.username,
+      password=url.password, database=url.path.lstrip(\"/\")).close()"; do
+      echo "Waiting for staff-db...";
+      sleep 3;
+      done;
+      python manage.py migrate --no-input &&
+      python manage.py runserver 0.0.0.0:8000'
     environment:
       - AUTH_SERVICE_URL=http://auth-service:8000
       - SECRET_KEY=staff-secret-key
@@ -498,7 +508,7 @@ services:
       - AUTH_SERVICE_URL=http://auth-service:8000
       - SECRET_KEY=catalog-secret-key
       - INTERNAL_SERVICE_TOKEN=bookstore-internal-token
-      - DATABASE_URL=${CATALOG_DATABASE_URL:-}
+      - DATABASE_URL=${CATALOG_DATABASE_URL:-postgresql://catalog_user:catalog_pass@catalog-db:5432/catalog_db}
     depends_on:
       - catalog-db
 
@@ -529,35 +539,36 @@ services:
       - BOOTSTRAP_MANAGER_NAME=System Manager
       - BOOTSTRAP_MANAGER_EMAIL=manager@example.com
       - BOOTSTRAP_MANAGER_PASSWORD=manager123
-      - DATABASE_URL=${AUTH_DATABASE_URL:-}
+      - DATABASE_URL=${AUTH_DATABASE_URL:-mysql://auth_user:auth_pass@auth-db:3306/auth_db}
     depends_on:
       - auth-db
 
-  frontend:
-    build: ./frontend
+  api-gateway-service:
+    build: ./api-gateway-service
     ports:
-      - "8000:8000"
+      - "8013:8000"
+    restart: on-failure
     environment:
-      - VITE_PROXY_AUTH_TARGET=http://auth-service:8000
-      - VITE_PROXY_BOOKS_TARGET=http://book-service:8000
-      - VITE_PROXY_CUSTOMERS_TARGET=http://customer-service:8000
-      - VITE_PROXY_CARTS_TARGET=http://cart-service:8000
-      - VITE_PROXY_ORDERS_TARGET=http://order-service:8000
-      - VITE_PROXY_PAYMENTS_TARGET=http://pay-service:8000
-      - VITE_PROXY_SHIPMENTS_TARGET=http://ship-service:8000
-      - VITE_PROXY_STAFF_TARGET=http://staff-service:8000
-      - VITE_PROXY_MANAGERS_TARGET=http://manager-service:8000
-      - VITE_PROXY_CATALOG_TARGET=http://catalog-service:8000
-      - VITE_PROXY_REVIEWS_TARGET=http://comment-rate-service:8000
-      - VITE_PROXY_AI_TARGET=http://recommender-ai-service:8000
-      - VITE_PROXY_RECOMMENDATIONS_TARGET=http://recommender-ai-service:8000
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
+      - SECRET_KEY=gateway-secret-key
+      - INTERNAL_SERVICE_TOKEN=bookstore-internal-token
+      - AUTH_SERVICE_URL=http://auth-service:8000
+      - CUSTOMER_SERVICE_URL=http://customer-service:8000
+      - BOOK_SERVICE_URL=http://book-service:8000
+      - CART_SERVICE_URL=http://cart-service:8000
+      - ORDER_SERVICE_URL=http://order-service:8000
+      - PAY_SERVICE_URL=http://pay-service:8000
+      - SHIP_SERVICE_URL=http://ship-service:8000
+      - COMMENT_RATE_SERVICE_URL=http://comment-rate-service:8000
+      - RECOMMENDER_AI_SERVICE_URL=http://recommender-ai-service:8000
+      - STAFF_SERVICE_URL=http://staff-service:8000
+      - MANAGER_SERVICE_URL=http://manager-service:8000
+      - CATALOG_SERVICE_URL=http://catalog-service:8000
+      - GATEWAY_REQUEST_TIMEOUT_SECONDS=10
+      - GATEWAY_AUTH_TIMEOUT_SECONDS=3
     depends_on:
       - auth-service
-      - book-service
       - customer-service
+      - book-service
       - cart-service
       - order-service
       - pay-service
@@ -567,6 +578,18 @@ services:
       - staff-service
       - manager-service
       - catalog-service
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8000:8000"
+    environment:
+      - VITE_PROXY_API_TARGET=http://api-gateway-service:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - api-gateway-service
 
 volumes:
   customer_mysql_db_data_v2:

@@ -102,7 +102,10 @@ export const cartsApi = {
       const cart = await cartsApi.get(customerId, token)
       return cart.items.length
     } catch (error) {
-      if (error instanceof ApiError && error.status === 404) {
+      if (
+        error instanceof ApiError &&
+        [401, 404, 502, 504].includes(error.status)
+      ) {
         return 0
       }
       throw error

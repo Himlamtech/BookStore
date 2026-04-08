@@ -204,7 +204,7 @@ class ShipmentReserve(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        shipment = Shipment.objects.create(order_id=order_id, address=address, status="PENDING")
+        shipment = Shipment.objects.create(order_id=order_id, address=address, status="PROCESSING")
         serializer = ShipmentSerializer(shipment)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 

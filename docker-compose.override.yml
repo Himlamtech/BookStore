@@ -1,0 +1,4 @@
+services:
+  cart-service:
+    volumes:
+      - ./cart-service:/app

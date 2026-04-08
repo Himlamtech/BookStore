@@ -9,11 +9,11 @@ import {
 } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { customerDashboardHeroImage } from '../lib/media'
-import { BookCover } from '../components/ui/BookCover'
 import { Button } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
 import { MetricCard } from '../components/ui/MetricCard'
 import { Panel } from '../components/ui/Panel'
+import { RecommendationShelf } from '../components/ui/RecommendationShelf'
 import { StatusBadge } from '../components/ui/StatusBadge'
 import { formatCurrency, orderTotal, sortByNewest } from '../lib/utils'
 
@@ -116,45 +116,16 @@ export function CustomerDashboardPage() {
 
       <section className="mt-12 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="space-y-8">
-          <Panel>
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted">
-                  Featured
-                </p>
-                <h2 className="mt-2 font-headline text-3xl font-bold text-ink">
-                  Gợi ý dành riêng cho bạn
-                </h2>
-              </div>
+          <RecommendationShelf
+            action={(
               <Link className="text-sm font-bold text-walnut" to="/reviews">
                 Xem trung tâm review
               </Link>
-            </div>
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-              {spotlight.map((book, index) => (
-                <div className="space-y-3" key={book.id}>
-                  <Link to={`/books/${book.id}`}>
-                    <BookCover
-                      accent={index % 3 === 1 ? 'forest' : index % 3 === 2 ? 'amber' : 'walnut'}
-                      author={book.author}
-                      subtitle={`Kho ${book.stock}`}
-                      title={book.title}
-                    />
-                  </Link>
-                  <div className="rounded-pane bg-surface-low p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted">
-                      Why This Book
-                    </p>
-                    <p className="mt-2 text-sm leading-6 text-muted">
-                      {recommendationsQuery.data?.recommendations.find(
-                        (item) => item.book_id === book.id,
-                      )?.reason || 'Gợi ý dựa trên hồ sơ đọc và tín hiệu cộng đồng.'}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Panel>
+            )}
+            customerId={customerId}
+            placement="home"
+            token={token}
+          />
 
           <Panel>
             <div className="flex items-center justify-between">

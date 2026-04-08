@@ -154,6 +154,15 @@ class CustomerListCreate(APIView):
                     headers=_service_headers(),
                     timeout=5,
                 )
+                if resp.status_code == status.HTTP_400_BAD_REQUEST:
+                    try:
+                        error_payload = resp.json()
+                    except ValueError:
+                        error_payload = {}
+                    if isinstance(error_payload, dict) and "customer_id" in str(
+                        error_payload.get("customer_id", "")
+                    ):
+                        return Response(serializer.data, status=status.HTTP_201_CREATED)
                 resp.raise_for_status()
             except requests.RequestException:
                 customer.delete()

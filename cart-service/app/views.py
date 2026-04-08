@@ -141,11 +141,26 @@ class CartCreate(APIView):
                 {"error": "Forbidden"},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        serializer = CartSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        customer_id = request.data.get("customer_id")
+        if customer_id in (None, ""):
+            return Response(
+                {"customer_id": ["This field is required."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            customer_id_int = int(customer_id)
+        except (TypeError, ValueError):
+            return Response(
+                {"customer_id": ["A valid integer is required."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        cart, created = Cart.objects.get_or_create(customer_id=customer_id_int)
+        response_serializer = CartSerializer(cart)
+        return Response(
+            response_serializer.data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
 
 
 class CartDetail(APIView):

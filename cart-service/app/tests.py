@@ -23,6 +23,24 @@ class CartApiTests(TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json()["customer_id"], 1)
 
+    def test_post_cart_duplicate_customer_returns_existing_cart(self) -> None:
+        first_response = self.client.post(
+            "/carts/",
+            data={"customer_id": 1},
+            content_type="application/json",
+            **INTERNAL_HEADERS,
+        )
+        second_response = self.client.post(
+            "/carts/",
+            data={"customer_id": 1},
+            content_type="application/json",
+            **INTERNAL_HEADERS,
+        )
+
+        self.assertEqual(first_response.status_code, 201)
+        self.assertEqual(second_response.status_code, 200)
+        self.assertEqual(second_response.json()["customer_id"], 1)
+
     @patch("app.views.requests.get")
     def test_post_cart_item_when_book_exists_returns_created(self, mock_get: Mock) -> None:
         self.client.post(

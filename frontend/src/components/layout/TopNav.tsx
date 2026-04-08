@@ -31,7 +31,7 @@ export function TopNav() {
           </Link>
           <nav className="hidden items-center gap-5 lg:flex">
             <NavLink className={navClass} to="/">
-              Cổng vào
+              Trang chủ
             </NavLink>
             <NavLink className={navClass} to="/books">
               Khám phá
@@ -83,7 +83,7 @@ export function TopNav() {
                 Đăng nhập khách hàng
               </Link>
               <Link className="hidden text-sm font-semibold text-muted transition hover:text-walnut lg:inline-flex" to="/admin/login">
-                Cổng admin
+                Nội bộ
               </Link>
               <Link to="/customer/register">
                 <Button>Đăng ký</Button>

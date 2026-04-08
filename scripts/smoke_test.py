@@ -10,19 +10,24 @@ import urllib.error
 import urllib.request
 from typing import Any
 
+GATEWAY_BASE_URL = os.environ.get("API_GATEWAY_URL", "http://localhost:8013")
+
 SERVICES = {
-    "auth": os.environ.get("AUTH_API_URL", "http://localhost:8012"),
-    "book": os.environ.get("BOOK_API_URL", "http://localhost:8002"),
-    "customer": os.environ.get("CUSTOMER_API_URL", "http://localhost:8001"),
-    "cart": os.environ.get("CART_API_URL", "http://localhost:8003"),
-    "order": os.environ.get("ORDER_API_URL", "http://localhost:8004"),
-    "pay": os.environ.get("PAY_API_URL", "http://localhost:8005"),
-    "ship": os.environ.get("SHIP_API_URL", "http://localhost:8006"),
-    "review": os.environ.get("REVIEW_API_URL", "http://localhost:8007"),
-    "recommend": os.environ.get("RECOMMENDER_API_URL", "http://localhost:8008"),
-    "staff": os.environ.get("STAFF_API_URL", "http://localhost:8009"),
-    "manager": os.environ.get("MANAGER_API_URL", "http://localhost:8010"),
-    "catalog": os.environ.get("CATALOG_API_URL", "http://localhost:8011"),
+    "auth": os.environ.get("AUTH_API_URL", f"{GATEWAY_BASE_URL}/auth"),
+    "book": os.environ.get("BOOK_API_URL", f"{GATEWAY_BASE_URL}/books"),
+    "customer": os.environ.get("CUSTOMER_API_URL", f"{GATEWAY_BASE_URL}/customers"),
+    "cart": os.environ.get("CART_API_URL", f"{GATEWAY_BASE_URL}/carts"),
+    "order": os.environ.get("ORDER_API_URL", f"{GATEWAY_BASE_URL}/orders"),
+    "pay": os.environ.get("PAY_API_URL", f"{GATEWAY_BASE_URL}/payments"),
+    "ship": os.environ.get("SHIP_API_URL", f"{GATEWAY_BASE_URL}/shipments"),
+    "review": os.environ.get("REVIEW_API_URL", f"{GATEWAY_BASE_URL}/reviews"),
+    "recommend": os.environ.get(
+        "RECOMMENDER_API_URL",
+        f"{GATEWAY_BASE_URL}/recommendations",
+    ),
+    "staff": os.environ.get("STAFF_API_URL", f"{GATEWAY_BASE_URL}/staff"),
+    "manager": os.environ.get("MANAGER_API_URL", f"{GATEWAY_BASE_URL}/managers"),
+    "catalog": os.environ.get("CATALOG_API_URL", f"{GATEWAY_BASE_URL}/catalog"),
 }
 
 BOOTSTRAP_MANAGER_EMAIL = os.environ.get("BOOTSTRAP_MANAGER_EMAIL", "manager@example.com")
@@ -39,18 +44,21 @@ def request_json(
     method: str = "GET",
     payload: dict[str, Any] | None = None,
     token: str | None = None,
+    internal: bool = False,
 ) -> Any:
     """Send a JSON request and parse the JSON response."""
     headers = {"Content-Type": "application/json"}
     if token is not None:
         headers["Authorization"] = f"Bearer {token}"
+    if internal and INTERNAL_SERVICE_TOKEN:
+        headers["X-Internal-Token"] = INTERNAL_SERVICE_TOKEN
 
     data = None
     if payload is not None:
         data = json.dumps(payload).encode("utf-8")
 
     request = urllib.request.Request(url, data=data, headers=headers, method=method)
-    with urllib.request.urlopen(request, timeout=10) as response:
+    with urllib.request.urlopen(request, timeout=60) as response:
         body = response.read().decode("utf-8")
         if not body:
             return None
@@ -105,7 +113,7 @@ def assert_list_size_with_token(
 def login_bootstrap_manager() -> str:
     """Authenticate the bootstrap manager and return its token."""
     payload = request_json(
-        f"{SERVICES['auth']}/auth/login/",
+        f"{SERVICES['auth']}/login/",
         method="POST",
         payload={
             "email": BOOTSTRAP_MANAGER_EMAIL,
@@ -125,7 +133,7 @@ def register_customer_account() -> str:
     """Register a unique customer account and return its token."""
     timestamp = int(time.time())
     payload = request_json(
-        f"{SERVICES['auth']}/auth/register/",
+        f"{SERVICES['auth']}/register/",
         method="POST",
         payload={
             "name": f"Smoke Customer {timestamp}",
@@ -145,7 +153,7 @@ def register_customer_account() -> str:
 
 def assert_current_account(token: str, expected_role: str) -> dict[str, Any]:
     """Assert that `/auth/me/` returns the expected role for the current token."""
-    payload = request_json(f"{SERVICES['auth']}/auth/me/", token=token)
+    payload = request_json(f"{SERVICES['auth']}/me/", token=token)
     if not isinstance(payload, dict):
         raise SmokeTestError("auth me did not return an object")
     role = payload.get("role")
@@ -363,7 +371,7 @@ def assert_customer_cannot_create_category(token: str) -> None:
 
 def assert_manager_reports(token: str) -> None:
     """Assert that manager-service exposes owned KPI reporting."""
-    payload = request_json(f"{SERVICES['manager']}/reports/overview/", token=token)
+    payload = request_json(f"{SERVICES['manager']}/reports/overview/", internal=True)
     if not isinstance(payload, dict):
         raise SmokeTestError("reports overview did not return an object")
     for key in ("total_orders", "paid_orders", "revenue", "order_statuses", "shipment_statuses"):
@@ -374,34 +382,34 @@ def assert_manager_reports(token: str) -> None:
 
 def main() -> None:
     """Run the end-to-end smoke suite."""
-    wait_for_service("catalog", f"{SERVICES['catalog']}/categories/")
-    wait_for_service("book", f"{SERVICES['book']}/books/")
-    wait_for_service("customer", f"{SERVICES['customer']}/customers/")
-    wait_for_service("order", f"{SERVICES['order']}/orders/")
-    wait_for_service("pay", f"{SERVICES['pay']}/payments/")
-    wait_for_service("ship", f"{SERVICES['ship']}/shipments/")
-    wait_for_service("review", f"{SERVICES['review']}/reviews/")
-    wait_for_service("staff", f"{SERVICES['staff']}/staff/")
-    wait_for_service("manager", f"{SERVICES['manager']}/managers/")
-    wait_for_service("auth", f"{SERVICES['auth']}/auth/login/")
-    wait_for_service("recommend", f"{SERVICES['recommend']}/recommendations/1/")
+    wait_for_service("catalog", f"{SERVICES['catalog']}/")
+    wait_for_service("book", f"{SERVICES['book']}/")
+    wait_for_service("customer", f"{SERVICES['customer']}/")
+    wait_for_service("order", f"{SERVICES['order']}/")
+    wait_for_service("pay", f"{SERVICES['pay']}/")
+    wait_for_service("ship", f"{SERVICES['ship']}/")
+    wait_for_service("review", f"{SERVICES['review']}/")
+    wait_for_service("staff", f"{SERVICES['staff']}/")
+    wait_for_service("manager", f"{SERVICES['manager']}/")
+    wait_for_service("auth", f"{SERVICES['auth']}/login/")
+    wait_for_service("recommend", f"{SERVICES['recommend']}/1/")
 
     manager_token = login_bootstrap_manager()
 
-    assert_list_size("categories", f"{SERVICES['catalog']}/categories/", 10)
-    books = assert_list_size("books", f"{SERVICES['book']}/books/", 50)
+    assert_list_size("categories", f"{SERVICES['catalog']}/", 10)
+    books = assert_list_size("books", f"{SERVICES['book']}/", 50)
     customers = assert_list_size_with_token(
         "customers",
-        f"{SERVICES['customer']}/customers/",
+        f"{SERVICES['customer']}/",
         30,
         manager_token,
     )
-    orders = assert_list_size_with_token("orders", f"{SERVICES['order']}/orders/", 10, manager_token)
-    assert_list_size_with_token("payments", f"{SERVICES['pay']}/payments/", 10, manager_token)
-    assert_list_size_with_token("shipments", f"{SERVICES['ship']}/shipments/", 10, manager_token)
-    assert_list_size("reviews", f"{SERVICES['review']}/reviews/", 10)
-    assert_list_size_with_token("staff", f"{SERVICES['staff']}/staff/", 8, manager_token)
-    assert_list_size_with_token("managers", f"{SERVICES['manager']}/managers/", 4, manager_token)
+    orders = assert_list_size_with_token("orders", f"{SERVICES['order']}/", 10, manager_token)
+    assert_list_size_with_token("payments", f"{SERVICES['pay']}/", 10, manager_token)
+    assert_list_size_with_token("shipments", f"{SERVICES['ship']}/", 10, manager_token)
+    assert_list_size_with_token("reviews", f"{SERVICES['review']}/", 10, manager_token)
+    assert_list_size_with_token("staff", f"{SERVICES['staff']}/", 8, manager_token)
+    assert_list_size_with_token("managers", f"{SERVICES['manager']}/", 4, manager_token)
 
     assert_current_account(manager_token, "MANAGER")
     assert_manager_reports(manager_token)

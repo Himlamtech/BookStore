@@ -11,6 +11,7 @@ import { Button } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Notice } from '../components/ui/Notice'
 import { Panel } from '../components/ui/Panel'
+import { RecommendationShelf } from '../components/ui/RecommendationShelf'
 import { StatusBadge } from '../components/ui/StatusBadge'
 
 export function BookDetailPage() {
@@ -129,7 +130,11 @@ export function BookDetailPage() {
     event.preventDefault()
     setFeedback(null)
     setError(null)
-    await reviewMutation.mutateAsync()
+    try {
+      await reviewMutation.mutateAsync()
+    } catch {
+      // Error state is handled by onError to keep the UI consistent.
+    }
   }
 
   const book = bookQuery.data
@@ -379,6 +384,15 @@ export function BookDetailPage() {
             </Panel>
           )}
         </div>
+      </section>
+
+      <section className="mt-12">
+        <RecommendationShelf
+          customerId={account?.role === 'CUSTOMER' ? account.profile_id ?? undefined : undefined}
+          excludeBookIds={[numericBookId]}
+          placement="detail"
+          token={token}
+        />
       </section>
     </div>
   )

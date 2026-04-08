@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from uuid import uuid4
 from typing import Any
 
 import requests
@@ -214,7 +215,9 @@ class PaymentReserve(APIView):
             order_id=order_id,
             amount=amount,
             method=method,
-            status="RESERVED",
+            status="COMPLETED",
+            invoice_number=f"INV-{order_id}-{uuid4().hex[:12].upper()}",
+            invoice_status="ISSUED",
         )
         serializer = PaymentSerializer(payment)
         return Response(serializer.data, status=status.HTTP_201_CREATED)

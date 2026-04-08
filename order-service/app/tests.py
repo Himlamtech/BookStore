@@ -19,7 +19,7 @@ class OrderApiTests(TestCase):
     @patch("app.views.requests.put")
     @patch("app.views.requests.post")
     @patch("app.views.requests.get")
-    def test_post_order_when_pay_and_ship_ok_returns_pending(
+    def test_post_order_when_pay_and_ship_ok_returns_confirmed(
         self,
         mock_get: Mock,
         mock_post: Mock,
@@ -62,7 +62,7 @@ class OrderApiTests(TestCase):
         response = self.view(request)
 
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.data["status"], "PENDING")
+        self.assertEqual(response.data["status"], "CONFIRMED")
 
     @patch("app.views.requests.put")
     @patch("app.views.requests.post")

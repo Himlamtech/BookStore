@@ -23,6 +23,9 @@ class Payment(models.Model):
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     method = models.CharField(max_length=50, choices=METHOD_CHOICES, default="CARD")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="PENDING")
+    invoice_number = models.CharField(max_length=64, unique=True)
+    invoice_status = models.CharField(max_length=20, default="ISSUED")
+    invoice_issued_at = models.DateTimeField(auto_now_add=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self) -> str:

@@ -331,8 +331,8 @@ class OrderListCreate(APIView):
                 status=status.HTTP_502_BAD_GATEWAY,
             )
 
-        # Keep order pending until payment/shipment progress through staff workflows.
-        order.status = "PENDING"
+        # Toy checkout flow: payment always succeeds immediately and shipment starts right away.
+        order.status = "CONFIRMED"
         order.save()
 
         serializer = OrderSerializer(order)
