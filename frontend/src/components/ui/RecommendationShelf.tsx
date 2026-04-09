@@ -89,7 +89,7 @@ export function RecommendationShelf({
   const excluded = new Set(excludeBookIds)
 
   const recommendationsQuery = useQuery({
-    queryKey: ['recommendation-shelf', placement, customerId],
+    queryKey: ['customer-recommendations', customerId],
     queryFn: () => recommendationsApi.get(customerId!, token!),
     enabled: hasRecommendationAccess,
   })

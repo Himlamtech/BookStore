@@ -94,3 +94,31 @@ Proposal gốc yêu cầu:
 
 - Quyết định mô hình login: JWT stateless hoàn toàn hay cần refresh/session persistence.
 - Quyết định manager profile là một subtype của staff hay là role tách biệt.
+
+## BA connection guide
+
+Host dùng để connect từ DBeaver:
+
+- `100.114.115.50`
+
+Thông tin cho từng database:
+
+| Service | DB engine | Host | Port | Database | Username | Password |
+|---|---|---|---|---|---|---|
+| `customer-db` | MySQL | `100.114.115.50` | `33061` | `customer_db` | `customer_user` | `customer_pass` |
+| `staff-db` | MySQL | `100.114.115.50` | `33069` | `staff_db` | `staff_user` | `staff_pass` |
+| `auth-db` | MySQL | `100.114.115.50` | `33072` | `auth_db` | `auth_user` | `auth_pass` |
+| `book-db` | PostgreSQL | `100.114.115.50` | `54362` | `book_db` | `book_user` | `book_pass` |
+| `cart-db` | PostgreSQL | `100.114.115.50` | `54363` | `cart_db` | `cart_user` | `cart_pass` |
+| `order-db` | PostgreSQL | `100.114.115.50` | `54364` | `order_db` | `order_user` | `order_pass` |
+| `pay-db` | PostgreSQL | `100.114.115.50` | `54365` | `pay_db` | `pay_user` | `pay_pass` |
+| `ship-db` | PostgreSQL | `100.114.115.50` | `54366` | `ship_db` | `ship_user` | `ship_pass` |
+| `comment-rate-db` | PostgreSQL | `100.114.115.50` | `54367` | `comment_rate_db` | `comment_rate_user` | `comment_rate_pass` |
+| `recommender-db` | PostgreSQL | `100.114.115.50` | `54368` | `recommender_db` | `recommender_user` | `recommender_pass` |
+| `manager-db` | PostgreSQL | `100.114.115.50` | `54370` | `manager_db` | `manager_user` | `manager_pass` |
+| `catalog-db` | PostgreSQL | `100.114.115.50` | `54371` | `catalog_db` | `catalog_user` | `catalog_pass` |
+
+Ghi chú:
+
+- Nếu DBeaver hỏi host nội bộ của Docker thì vẫn phải dùng `100.114.115.50` khi connect từ máy ngoài.
+- MySQL dùng port `3306` bên trong container, nhưng BA phải nhập port public ở bảng trên.

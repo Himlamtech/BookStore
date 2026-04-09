@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any
 
-from app.clients import fetch_books, fetch_categories, fetch_orders, fetch_reviews
+from app.clients import ServiceClientError, fetch_books, fetch_categories, fetch_orders, fetch_reviews
 from app.config import RECOMMENDATION_LIMIT
 from app.models import CustomerBehaviorProfile, RecommendationCache
 
@@ -77,6 +77,34 @@ def _profile_summary(
         f"Customer tends to browse {top_categories}. "
         f"Recent owned books: {purchased}. Positive signals: {liked}."
     )
+
+
+def _empty_recommendation_payload(customer_id: int, *, mode: str) -> dict[str, Any]:
+    """Return a stable empty recommendation payload."""
+    return {
+        "customer_id": customer_id,
+        "recommended_book_ids": [],
+        "recommendations": [],
+        "mode": mode,
+        "profile_summary": "Recommendation data is temporarily unavailable.",
+        "fallback_used": True,
+    }
+
+
+def get_cached_recommendations(customer_id: int) -> dict[str, Any] | None:
+    """Return the latest cached recommendation payload when available."""
+    cache = RecommendationCache.objects.filter(customer_id=customer_id).first()
+    if cache is None:
+        return None
+    return {
+        "customer_id": customer_id,
+        "recommended_book_ids": list(cache.recommended_book_ids),
+        "recommendations": list(cache.explanations),
+        "mode": cache.mode,
+        "profile_summary": cache.profile_summary,
+        "fallback_used": True,
+        "cache_hit": True,
+    }
 
 
 def generate_recommendations(customer_id: int) -> dict[str, Any]:
@@ -254,12 +282,24 @@ def generate_recommendations(customer_id: int) -> dict[str, Any]:
         "recommendations": top_recommendations,
         "mode": mode,
         "profile_summary": profile_summary,
+        "fallback_used": False,
     }
+
+
+def get_recommendations_payload(customer_id: int) -> dict[str, Any]:
+    """Return recommendations with cache and empty-state fallback."""
+    try:
+        return generate_recommendations(customer_id)
+    except ServiceClientError:
+        cached_payload = get_cached_recommendations(customer_id)
+        if cached_payload is not None:
+            return cached_payload
+        return _empty_recommendation_payload(customer_id, mode="fallback_empty")
 
 
 def explain_recommendation(customer_id: int, book_id: int) -> dict[str, Any]:
     """Return a single recommendation explanation."""
-    payload = generate_recommendations(customer_id)
+    payload = get_recommendations_payload(customer_id)
     explanation = next(
         (item for item in payload["recommendations"] if int(item["book_id"]) == book_id),
         None,

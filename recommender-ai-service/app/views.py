@@ -10,7 +10,10 @@ from rest_framework.views import APIView
 from app.config import AUTH_SERVICE_URL, INTERNAL_SERVICE_TOKEN
 from app.models import RecommendationCache
 from app.rag_service import answer_catalog_question, ensure_index_ready, reindex_catalog
-from app.recommendation_service import explain_recommendation, generate_recommendations
+from app.recommendation_service import (
+    explain_recommendation,
+    get_recommendations_payload,
+)
 
 
 def _is_internal_request(request) -> bool:
@@ -112,7 +115,7 @@ class Recommendations(APIView):
                     status=status.HTTP_403_FORBIDDEN,
                 )
 
-        payload = generate_recommendations(customer_id)
+        payload = get_recommendations_payload(customer_id)
         return Response(payload)
 
 
